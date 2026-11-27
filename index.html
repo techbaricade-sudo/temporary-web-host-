@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>SERVER ACCESS PAGE | TechBaricade</title>
+    <!-- TechBaricade Favicon -->
+    <link rel="icon" type="image/png" href="https://github.com/techbaricade-sudo/techbaricade/blob/main/techbaricade%20logo.png?raw=true">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'orb-float-1': 'orbFloat1 14s ease-in-out infinite',
+                        'orb-float-2': 'orbFloat2 18s ease-in-out infinite',
+                        'shield-float': 'shieldFloat 4s ease-in-out infinite',
+                        'node-pulse': 'nodePulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-up': 'fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'scale-in': 'scaleIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'shimmer': 'shimmer 1.8s linear infinite',
+                    },
+                    keyframes: {
+                        orbFloat1: {
+                            '0%, 100%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '50%': { transform: 'translate(28px, -22px) scale(1.08)' },
+                        },
+                        orbFloat2: {
+                            '0%, 100%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '50%': { transform: 'translate(-24px, 26px) scale(1.06)' },
+                        },
+                        shieldFloat: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-4px)' },
+                        },
+                        nodePulse: {
+                            '0%, 100%': { opacity: '0.35', transform: 'scale(0.95)' },
+                            '50%': { opacity: '1', transform: 'scale(1.15)' },
+                        },
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(18px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        scaleIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.94)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Staggered animation initial states and delays */
+        .stagger-item {
+            opacity: 0;
+        }
+        .delay-1 { animation-delay: 0.08s; }
+        .delay-2 { animation-delay: 0.16s; }
+        .delay-3 { animation-delay: 0.24s; }
+        .delay-4 { animation-delay: 0.32s; }
+        .delay-5 { animation-delay: 0.40s; }
+        .delay-6 { animation-delay: 0.48s; }
+        .delay-7 { animation-delay: 0.56s; }
+
+        /* Crisp light grid background */
+        .bg-light-grid {
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        /* Shimmer effect for IP loading state */
+        .ip-loading-shimmer {
+            background: linear-gradient(90deg, #e2e8f0 25%, #f8fafc 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.6s infinite linear;
+        }
+
+        /* Smooth custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased min-h-screen flex flex-col items-center justify-center relative overflow-x-hidden selection:bg-blue-600/15 selection:text-blue-700 sm:py-6">
+
+    <!-- Ambient Animated Background Layer (Visible on all screens, frames mobile view on desktop) -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-slate-50 bg-light-grid">
+        <!-- Soft Floating Blue Orb -->
+        <div class="absolute -top-24 -left-20 w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full bg-blue-400/20 blur-3xl animate-orb-float-1"></div>
+        <!-- Soft Floating Indigo Orb -->
+        <div class="absolute top-1/2 -right-24 w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full bg-indigo-400/20 blur-3xl animate-orb-float-2"></div>
+        <!-- Bottom Soft Sky Glow -->
+        <div class="absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-sky-300/20 blur-3xl animate-orb-float-1"></div>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div id="toastNotification" role="status" aria-live="polite" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-4 transition-all duration-300 ease-out">
+        <div class="flex items-center space-x-2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg shadow-slate-900/20 border border-slate-700/60">
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span id="toastMessage">Copied to clipboard!</span>
+        </div>
+    </div>
+
+    <!-- Mobile-First App Shell (Full width on mobile <= 430px, elevated sleek mobile frame on desktop/tablet) -->
+    <div class="relative z-10 w-full max-w-[430px] min-h-screen sm:min-h-[820px] bg-white/85 backdrop-blur-xl sm:rounded-[2.25rem] sm:border sm:border-white sm:shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12),0_0_0_1px_rgba(226,232,240,0.9)] flex flex-col justify-between overflow-hidden">
+
+        <!-- Top Animated Status Header -->
+        <header class="px-5 pt-5 pb-3 flex items-center justify-between border-b border-slate-200/70 bg-white/70 backdrop-blur-md sticky top-0 z-20 stagger-item animate-fade-up">
+            <!-- Brand Pill with Official Logo -->
+            <div class="flex items-center space-x-2.5">
+                <div class="w-8 h-8 rounded-xl bg-white border border-slate-200/90 p-1 flex items-center justify-center shadow-xs overflow-hidden shrink-0">
+                    <img 
+                        src="https://github.com/techbaricade-sudo/techbaricade/blob/main/techbaricade%20logo.png?raw=true" 
+                        alt="TechBaricade Logo" 
+                        onerror="this.onerror=null; this.src='https://placehold.co/64x64/2563eb/ffffff?text=TB';"
+                        class="w-full h-full object-contain rounded-lg"
+                    >
+                </div>
+                <span class="text-xs font-bold tracking-wider uppercase text-slate-800">TechBaricade</span>
+            </div>
+
+            <!-- Live Pulsing Status Pill -->
+            <div class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 shadow-xs">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span class="text-[10px] font-bold tracking-wider text-emerald-700 uppercase">SERVER ONLINE &bull; SECURE GATEWAY</span>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Content Container -->
+        <main class="flex-grow px-5 py-6 space-y-5">
+
+            <!-- 1. Hero Header with Animated TechBaricade Logo Showcase -->
+            <section class="text-center space-y-3.5 stagger-item animate-scale-in delay-1">
+                <!-- Animated Logo Container with Orbiting Nodes -->
+                <div class="relative mx-auto w-24 h-24 flex items-center justify-center">
+                    <!-- Soft Rotating Halo -->
+                    <div class="absolute inset-1 rounded-3xl bg-gradient-to-tr from-blue-100 via-indigo-50 to-sky-100 rotate-6 scale-95 transition-transform duration-500"></div>
+                    <!-- Orbiting Pulse Dots -->
+                    <span class="absolute top-1.5 left-2 w-2.5 h-2.5 rounded-full bg-blue-500 animate-node-pulse shadow-xs shadow-blue-500/40"></span>
+                    <span class="absolute top-2 right-1.5 w-2 h-2 rounded-full bg-indigo-500 animate-node-pulse shadow-xs shadow-indigo-500/40" style="animation-delay: 0.6s;"></span>
+                    <span class="absolute bottom-1.5 right-2.5 w-2.5 h-2.5 rounded-full bg-emerald-500 animate-node-pulse shadow-xs shadow-emerald-500/40" style="animation-delay: 1.2s;"></span>
+
+                    <!-- Floating Logo Card -->
+                    <div class="relative w-20 h-20 rounded-2xl bg-white border border-blue-100/90 shadow-lg shadow-blue-900/[0.07] p-2.5 flex items-center justify-center animate-shield-float">
+                        <img 
+                            src="https://github.com/techbaricade-sudo/techbaricade/blob/main/techbaricade%20logo.png?raw=true" 
+                            alt="TechBaricade Official Logo" 
+                            onerror="this.onerror=null; this.src='https://placehold.co/128x128/2563eb/ffffff?text=TB';"
+                            class="w-full h-full object-contain rounded-xl"
+                        >
+                        <!-- Verified Security Badge -->
+                        <div class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center text-white shadow-xs" title="Verified Secure Server">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">
+                        SERVER ACCESS PAGE
+                    </h1>
+                    <p class="text-sm font-semibold text-blue-600">
+                        Welcome to the Server Access Portal
+                    </p>
+                </div>
+            </section>
+
+            <!-- 2. Intro Paragraph Card -->
+            <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm shadow-slate-900/[0.03] transition-transform duration-200 active:scale-[0.99] stagger-item animate-fade-up delay-2">
+                <p class="text-[13.5px] leading-relaxed text-slate-600">
+                    This is a secure server landing page. To access the website or application hosted on this server, please enter the correct and specific URL (Web Address) in your browser's address bar.
+                </p>
+            </section>
+
+            <!-- 3. Important Notice Callout Box -->
+            <section class="rounded-2xl bg-amber-50/90 border border-amber-200/90 p-4 shadow-xs transition-transform duration-200 active:scale-[0.99] stagger-item animate-fade-up delay-3">
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-600 shrink-0 mt-0.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                    </div>
+                    <p class="text-[13px] leading-relaxed text-amber-950/90">
+                        <strong class="font-bold text-amber-900">Important Notice:</strong> This page is displayed by default when no specific website URL has been requested. Please ensure that you have the correct website address before proceeding.
+                    </p>
+                </div>
+            </section>
+
+            <!-- 4. Example URL Card with Interactive Copy Button -->
+            <section class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm shadow-slate-900/[0.04] space-y-2.5 stagger-item animate-fade-up delay-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Example:
+                    </span>
+                    <span class="text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
+                        HTTPS Format
+                    </span>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/90 rounded-xl p-2.5 pl-3 group focus-within:border-blue-400 transition-colors">
+                    <div class="flex items-center space-x-2 overflow-x-auto no-scrollbar">
+                        <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                        </svg>
+                        <code id="exampleUrlText" class="font-mono text-xs font-medium text-slate-800 whitespace-nowrap select-all">https://host.techbaricade.com/yourwebsite</code>
+                    </div>
+
+                    <button 
+                        type="button"
+                        id="copyUrlBtn"
+                        onclick="copyTextToClipboard('https://host.techbaricade.com/yourwebsite', 'copyUrlBtn', 'copyUrlLabel', 'copyUrlIcon', 'Example URL copied!')"
+                        aria-label="Copy example URL"
+                        class="shrink-0 inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-semibold shadow-xs shadow-blue-600/20 transition-all cursor-pointer">
+                        <svg id="copyUrlIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        <span id="copyUrlLabel">Copy</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 5. Note Callout Box -->
+            <section class="rounded-2xl bg-blue-50/75 border border-blue-200/80 p-4 transition-transform duration-200 active:scale-[0.99] stagger-item animate-fade-up delay-5">
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-xl bg-blue-100 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0 mt-0.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <p class="text-[13px] leading-relaxed text-slate-700">
+                        <strong class="font-bold text-slate-900">Note:</strong> This is a server information page, not the main website. Direct access to the website requires its designated URL.
+                    </p>
+                </div>
+            </section>
+
+            <!-- 6 & 7. Closing Greeting & Support Contact Footer -->
+            <section class="pt-1 space-y-3 text-center stagger-item animate-fade-up delay-6">
+                <p class="text-sm font-bold text-slate-900">
+                    Thank you for visiting!
+                </p>
+
+                <div class="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3.5 space-y-2.5">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        visit - 
+                        <a href="https://techbaricade.com/" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:text-blue-700 underline decoration-blue-300 underline-offset-2">https://techbaricade.com/</a> 
+                        for any query or write us on - 
+                        <a href="mailto:techbaricade@gmail.com" class="font-semibold text-indigo-600 hover:text-indigo-700 underline decoration-indigo-300 underline-offset-2">techbaricade@gmail.com</a>
+                    </p>
+
+                    <!-- Tappable Mobile Action Pills -->
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <a href="https://techbaricade.com/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center space-x-1.5 py-2 px-3 rounded-xl bg-white hover:bg-blue-50 active:scale-95 border border-slate-200 hover:border-blue-200 text-slate-700 hover:text-blue-700 text-xs font-semibold shadow-2xs transition-all">
+                            <svg class="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+                            </svg>
+                            <span>Visit Website</span>
+                        </a>
+
+                        <a href="mailto:techbaricade@gmail.com" class="flex items-center justify-center space-x-1.5 py-2 px-3 rounded-xl bg-white hover:bg-indigo-50 active:scale-95 border border-slate-200 hover:border-indigo-200 text-slate-700 hover:text-indigo-700 text-xs font-semibold shadow-2xs transition-all">
+                            <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                            <span>Email Support</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- 8. Bottom Live User IP Address Diagnostic Bar -->
+        <footer class="px-5 py-3.5 bg-slate-50/95 border-t border-slate-200/90 backdrop-blur-md stagger-item animate-fade-up delay-7">
+            <div class="flex items-center justify-between gap-2 bg-white border border-slate-200/90 rounded-xl px-3.5 py-2.5 shadow-2xs">
+                <div class="flex items-center space-x-2 min-w-0">
+                    <!-- Live Signal Dot -->
+                    <span id="ipStatusDot" class="w-2 h-2 rounded-full bg-blue-500 animate-pulse shrink-0"></span>
+                    <span class="text-xs font-semibold text-slate-600 whitespace-nowrap">Your IP Address:</span>
+                    <!-- Shimmer Pill -> Live IP -->
+                    <span id="userIpDisplay" class="font-mono text-xs font-bold text-slate-800 px-2 py-0.5 rounded-md ip-loading-shimmer truncate">
+                        Detecting...
+                    </span>
+                </div>
+
+                <!-- Copy IP Button -->
+                <button 
+                    type="button"
+                    id="copyIpBtn"
+                    onclick="copyDetectedIp()"
+                    disabled
+                    title="Copy Your IP Address"
+                    class="shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 active:scale-90 disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer">
+                    <svg id="copyIpIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                    </svg>
+                </button>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Scripts: Multi-Endpoint IP Detection, Clipboard Copy & Animated Toast -->
+    <script>
+        let detectedIpValue = '';
+        let toastTimeout = null;
+
+        // Show smooth floating toast feedback
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = message;
+
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 2200);
+        }
+
+        // Generic safe clipboard helper (works reliably inside iframes & mobile browsers)
+        function fallbackCopy(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            textArea.style.top = '0';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            let success = false;
+            try {
+                success = document.execCommand('copy');
+            } catch (err) {
+                console.error('Copy failed:', err);
+            }
+            document.body.removeChild(textArea);
+            return success;
+        }
+
+        // Copy Example URL with checkmark morph
+        function copyTextToClipboard(text, btnId, labelId, iconId, toastText) {
+            if (!fallbackCopy(text)) return;
+
+            const btn = document.getElementById(btnId);
+            const label = document.getElementById(labelId);
+            const icon = document.getElementById(iconId);
+
+            showToast(toastText);
+
+            label.textContent = 'Copied';
+            btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+            btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>';
+
+            setTimeout(() => {
+                label.textContent = 'Copy';
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                btn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>';
+            }, 2000);
+        }
+
+        // Copy Detected IP Address
+        function copyDetectedIp() {
+            if (!detectedIpValue) return;
+            if (!fallbackCopy(detectedIpValue)) return;
+
+            const ipIcon = document.getElementById('copyIpIcon');
+            const ipBtn = document.getElementById('copyIpBtn');
+
+            showToast(`IP Address (${detectedIpValue}) copied!`);
+            ipBtn.classList.add('text-emerald-600', 'bg-emerald-50');
+            ipIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>';
+
+            setTimeout(() => {
+                ipBtn.classList.remove('text-emerald-600', 'bg-emerald-50');
+                ipIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>';
+            }, 2000);
+        }
+
+        // Fetch Live Public IP with triple-endpoint fallback
+        async function detectVisitorIp() {
+            const ipDisplay = document.getElementById('userIpDisplay');
+            const statusDot = document.getElementById('ipStatusDot');
+            const copyIpBtn = document.getElementById('copyIpBtn');
+
+            const endpoints = [
+                { url: 'https://api.ipify.org?format=json', key: 'ip' },
+                { url: 'https://api64.ipify.org?format=json', key: 'ip' },
+                { url: 'https://ipapi.co/json/', key: 'ip' }
+            ];
+
+            for (const endpoint of endpoints) {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 4500);
+                    const response = await fetch(endpoint.url, { signal: controller.signal });
+                    clearTimeout(timeoutId);
+
+                    if (!response.ok) continue;
+                    const data = await response.json();
+
+                    if (data && data[endpoint.key]) {
+                        detectedIpValue = data[endpoint.key];
+                        ipDisplay.classList.remove('ip-loading-shimmer', 'text-slate-800');
+                        ipDisplay.classList.add('bg-blue-50', 'text-blue-700', 'border', 'border-blue-200/80');
+                        ipDisplay.textContent = detectedIpValue;
+
+                        statusDot.classList.remove('bg-blue-500');
+                        statusDot.classList.add('bg-emerald-500');
+                        copyIpBtn.disabled = false;
+                        return;
+                    }
+                } catch (e) {
+                    // Try next fallback endpoint
+                }
+            }
+
+            // Graceful fallback if blocked by strict privacy extensions/offline mode
+            ipDisplay.classList.remove('ip-loading-shimmer', 'text-slate-800');
+            ipDisplay.classList.add('bg-slate-100', 'text-slate-600', 'border', 'border-slate-200');
+            ipDisplay.textContent = 'Client IP Protected';
+            statusDot.classList.remove('bg-blue-500', 'animate-pulse');
+            statusDot.classList.add('bg-amber-500');
+        }
+
+        window.addEventListener('DOMContentLoaded', detectVisitorIp);
+    </script>
+</body>
+</html>
