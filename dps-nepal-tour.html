@@ -490,17 +490,65 @@
       max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 24px 48px rgba(0,0,0,0.25);
     }
 
-    /* Loader */
+    /* Loading Overlay & Progress Bar */
     .loading-mask {
-      position: fixed; inset: 0; background: rgba(9, 30, 58, 0.72);
+      position: fixed; inset: 0; background: rgba(9, 30, 58, 0.78);
+      backdrop-filter: blur(4px);
       display: none; align-items: center; justify-content: center;
-      flex-direction: column; gap: 12px; color: #fff; z-index: 250;
+      padding: 20px; z-index: 250;
     }
     .loading-mask.show { display: flex; }
-    .spin {
-      width: 44px; height: 44px; border: 4px solid rgba(255,255,255,0.25);
-      border-top-color: var(--gold); border-radius: 50%; animation: rot 0.8s linear infinite;
+
+    .loader-box {
+      background: #ffffff;
+      color: var(--navy);
+      border-radius: 18px;
+      padding: 26px 28px;
+      max-width: 390px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(0,0,0,0.35);
+      border-top: 5px solid var(--gold);
     }
+
+    .dual-ring {
+      width: 52px; height: 52px; margin: 0 auto 14px;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--green);
+      border-right-color: var(--navy);
+      border-radius: 50%;
+      animation: rot 0.8s linear infinite;
+    }
+
+    .loader-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    .progress-bar-anim {
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy), var(--green), var(--gold));
+      border-radius: 999px;
+      animation: slideBar 1.2s ease-in-out infinite;
+    }
+
+    @keyframes slideBar {
+      0% { transform: translateX(-100%); width: 45%; }
+      50% { width: 70%; }
+      100% { transform: translateX(240%); width: 45%; }
+    }
+
     @keyframes rot { to { transform: rotate(360deg); } }
 
     footer {
@@ -541,8 +589,14 @@
 <body>
 
   <div id="loadingMask" class="loading-mask">
-    <div class="spin"></div>
-    <div id="loadingText" style="font-weight:700;">Database Server से डेटा सिंक हो रहा है...</div>
+    <div class="loader-box">
+      <div class="dual-ring"></div>
+      <div id="loadingText" style="font-weight:800; font-size:0.98rem;">कृपया प्रतीक्षा करें...</div>
+      <div id="loadingSubText" class="loader-sub">Database Server से संपर्क किया जा रहा है</div>
+      <div class="progress-track">
+        <div class="progress-bar-anim"></div>
+      </div>
+    </div>
   </div>
 
   <!-- Top Bar -->
@@ -599,7 +653,7 @@
           <div class="btn-row">
             <button class="btn btn-gold" onclick="goView('register')">Register Your Child (₹2,499)</button>
             <button class="btn btn-ghost" onclick="goView('track')">Search & Print Travel Pass</button>
-            <button class="btn btn-ghost" onclick="syncFromDatabase(false)">↻ Refresh Seats</button>
+            <button class="btn btn-ghost" onclick="syncFromDatabase(false, 'सीटें अपडेट हो रही हैं...', 'Live seat count sync हो रहा है')">↻ Refresh Seats</button>
           </div>
         </div>
 
@@ -816,7 +870,7 @@
             <input type="tel" id="t_mob" placeholder="10-digit mobile number" />
           </div>
           <div class="field">
-            <button class="btn btn-navy" onclick="runTrack()">Search & Load Travel Pass</button>
+            <button class="btn btn-navy" onclick="runTrack()">🔍 Search & Load Travel Pass</button>
           </div>
         </div>
         <div id="trackOut"></div>
@@ -870,7 +924,7 @@
           <div class="card-head">
             <div class="card-title">Database Server Records (Edit, Verify Payment & Delete)</div>
             <div class="btn-row">
-              <button class="btn btn-light btn-sm" onclick="syncFromDatabase(false)">↻ Sync Database</button>
+              <button class="btn btn-light btn-sm" onclick="syncFromDatabase(false, 'Database सिंक हो रहा है...', 'नवीनतम रिकॉर्ड लोड किए जा रहे हैं')">↻ Sync Database</button>
               <button class="btn btn-green btn-sm" onclick="downloadCSV()">⬇ Export CSV</button>
               <button class="btn btn-danger btn-sm" onclick="logoutAdmin()">Logout</button>
             </div>
@@ -993,80 +1047,9 @@
     const DATABASE_SERVER_URL = "https://script.google.com/macros/s/AKfycbx-3kyGfrrPFnBAxm-QUPRPGknXEI6XHZsWvGnuE8KAB2veKxjAwoMPzfFCRca_3w2w/exec";
     const MAX_SEATS = 100;
 
-    // Exact 8-bit Binary Encoded SHA-256 Digest for User ID "1" and Password "1"
-    // SHA-256("1") = "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
-    const ADMIN_UID_BIN = "00110110 01100010 00111000 00110110 01100010 00110010 00110111 00110011 01100110 01100110 00110011 00110100 01100110 00110011 01100101 00110001 00111001 01100100 00110110 01100010 00111000 00110000 00110100 01100101 01100110 00110101 01100001 00110011 01100110 00110101 00110111 00110100 00110111 01100001 01100100 01100001 00110100 01100101 01100001 01100001 00110010 00110010 01100110 00110001 01100100 00110100 00111001 01100011 00110000 00110001 01100101 00110101 00110010 01100100 01100100 00110010 00110111 00111000 00110111 00110101 01100010 00110100 01100010";
-    const ADMIN_PWD_BIN = "00110110 01100010 00111000 00110110 01100010 00110010 00110111 00110011 01100110 01100110 00110011 00110100 01100110 00110011 01100101 00110001 00111001 01100100 00110110 01100010 00111000 00110000 00110100 01100101 01100110 00110101 01100001 00110011 01100110 00110101 00110111 00110100 00110111 01100001 01100100 01100001 00110100 01100101 01100001 01100001 00110010 00110010 01100110 00110001 01100100 00110100 00111001 01100011 00110000 00110001 01100101 00110101 00110010 01100100 01100100 00110010 00110111 00111000 00110111 00110101 01100010 00110100 01100010";
-
-    // Pure JS SHA-256 (Works reliably on both file:// and https://)
-    function pureSha256Hex(ascii) {
-      function rightRotate(value, amount) {
-        return (value >>> amount) | (value << (32 - amount));
-      }
-      const mathPow = Math.pow;
-      const maxWord = mathPow(2, 32);
-      let result = "";
-      const words = [];
-      const asciiBitLength = ascii.length * 8;
-      const hash = [];
-      const k = [];
-      let primeCounter = 0;
-      const isComposite = {};
-
-      for (let candidate = 2; primeCounter < 64; candidate++) {
-        if (!isComposite[candidate]) {
-          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
-          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
-          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
-        }
-      }
-
-      ascii += "\x80";
-      while ((ascii.length % 64) - 56) ascii += "\x00";
-      for (let i = 0; i < ascii.length; i++) {
-        const j = ascii.charCodeAt(i);
-        words[i >> 2] |= j << (((3 - i) % 4) * 8);
-      }
-      words[words.length] = (asciiBitLength / maxWord) | 0;
-      words[words.length] = asciiBitLength;
-
-      for (let j = 0; j < words.length; ) {
-        const w = words.slice(j, (j += 16));
-        const oldHash = hash.slice(0);
-        for (let i = 0; i < 64; i++) {
-          const w15 = w[i - 15], w2 = w[i - 2];
-          const a = hash[0], e = hash[4];
-          const temp1 =
-            hash[7] +
-            (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
-            ((e & hash[5]) ^ (~e & hash[6])) +
-            k[i] +
-            (w[i] =
-              i < 16
-                ? w[i]
-                : (w[i - 16] +
-                    (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
-                    w[i - 7] +
-                    (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
-                  0);
-          const temp2 =
-            (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
-            ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-          hash.unshift((temp1 + temp2) | 0);
-          hash[4] = (hash[4] + temp1) | 0;
-          hash.pop();
-        }
-        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
-      }
-
-      for (let i = 0; i < 8; i++) {
-        for (let j = 3; j + 1; j--) {
-          const b = (hash[i] >> (j * 8)) & 255;
-          result += (b < 16 ? "0" : "") + b.toString(16);
-        }
-      }
-      return result;
-    }
+    // Simple Admin Credentials
+    const ADMIN_USER_ID = "1";
+    const ADMIN_PASSWORD = "1";
 
     const DESTINATIONS = [
       {
@@ -1162,12 +1145,9 @@
       document.getElementById("clientIpDisplay").textContent = clientIP;
     }
 
-    function decodeBinaryString(binStr) {
-      return binStr.trim().split(/\s+/).map(b => String.fromCharCode(parseInt(b, 2))).join("");
-    }
-
-    function mask(show, msg = "Database Server से जुड़ रहा है...") {
+    function mask(show, msg = "कृपया प्रतीक्षा करें...", subMsg = "Database Server से संपर्क किया जा रहा है") {
       document.getElementById("loadingText").textContent = msg;
+      document.getElementById("loadingSubText").textContent = subMsg;
       document.getElementById("loadingMask").classList.toggle("show", show);
     }
 
@@ -1240,11 +1220,14 @@
       const f = input.files[0];
       if (!f) { photoB64 = ""; photoName = ""; return; }
       try {
+        mask(true, "फ़ोटो प्रोसेस हो रही है...", "छवि का आकार अनुकूलित किया जा रहा है");
         photoB64 = await compressImageToBase64(f);
         photoName = f.name.replace(/\.[^/.]+$/, "") + ".jpg";
       } catch {
         alert("फोटो प्रोसेस नहीं हो सकी।");
         input.value = "";
+      } finally {
+        mask(false);
       }
     }
 
@@ -1256,8 +1239,10 @@
         input.value = "";
         return;
       }
+      mask(true, "दस्तावेज़ लोड हो रहा है...", "पहचान पत्र तैयार किया जा रहा है");
       const r = new FileReader();
-      r.onload = () => { idB64 = r.result; idName = f.name; };
+      r.onload = () => { idB64 = r.result; idName = f.name; mask(false); };
+      r.onerror = () => { mask(false); alert("फ़ाइल पढ़ने में त्रुटि हुई।"); };
       r.readAsDataURL(f);
     }
 
@@ -1359,9 +1344,9 @@
       setText("admAvailVal", avail);
     }
 
-    async function syncFromDatabase(silent) {
+    async function syncFromDatabase(silent, titleMsg = "Database Server सिंक हो रहा है...", subMsg = "नवीनतम डेटा प्राप्त किया जा रहा है") {
       try {
-        if (!silent) mask(true, "Database Server से डेटा लोड हो रहा है...");
+        if (!silent) mask(true, titleMsg, subMsg);
         const data = await requestDatabaseServer("GET");
         if (data.status === "success") {
           records = data.records || [];
@@ -1416,7 +1401,7 @@
       };
 
       try {
-        mask(true, "डेटा और दस्तावेज़ Database Server पर सुरक्षित किए जा रहे हैं...");
+        mask(true, "फ़ॉर्म सबमिट हो रहा है...", "विद्यार्थी डेटा, फ़ोटो और दस्तावेज़ Database Server पर सहेजे जा रहे हैं");
         const out = await requestDatabaseServer("POST", payload);
         if (out.status === "success") {
           showMsg("formAlert", "ok", `पंजीकरण सफल! SL. No.: <strong>${out.slNo}</strong> | Registration ID: <strong>${out.sNo}</strong>`);
@@ -1560,7 +1545,6 @@
 
     async function runTrack() {
       clearMsg("trackAlert");
-      await syncFromDatabase(false);
       const qId = t_id.value.trim().toLowerCase();
       const qMob = t_mob.value.trim();
 
@@ -1568,6 +1552,8 @@
         showMsg("trackAlert", "err", "कृपया Registration ID, SL. No., Student Name या Mobile Number दर्ज करें।");
         return;
       }
+
+      await syncFromDatabase(false, "विद्यार्थी खोजा जा रहा है...", "Database Server में रिकॉर्ड और Travel Pass तैयार किया जा रहा है");
 
       const found = records.find(r => {
         const matchText = qId && (
@@ -1594,20 +1580,14 @@
       renderTravelPass(trackOut, found);
     }
 
-    // ==================== ADMIN AUTH (PURE JS SHA-256 + BINARY) ====================
+
     async function loginAdmin(ev) {
       ev.preventDefault();
       clearMsg("admLoginAlert");
       const uidInput = document.getElementById("admUserId").value.trim();
       const pwdInput = document.getElementById("admPassword").value.trim();
 
-      const uidHash = pureSha256Hex(uidInput);
-      const pwdHash = pureSha256Hex(pwdInput);
-
-      const expectedUidHash = decodeBinaryString(ADMIN_UID_BIN);
-      const expectedPwdHash = decodeBinaryString(ADMIN_PWD_BIN);
-
-      if (uidHash !== expectedUidHash || pwdHash !== expectedPwdHash) {
+      if (uidInput !== ADMIN_USER_ID || pwdInput !== ADMIN_PASSWORD) {
         showMsg("admLoginAlert", "err", "अमान्य Admin User ID या Password!");
         return;
       }
@@ -1615,7 +1595,7 @@
       admAuthed = true;
       document.getElementById("admLoginCard").style.display = "none";
       document.getElementById("admPanel").style.display = "block";
-      await syncFromDatabase(false);
+      await syncFromDatabase(false, "Admin Dashboard खुल रहा है...", "Database Server से रिकॉर्ड लोड किए जा रहे हैं");
     }
 
     function logoutAdmin() {
@@ -1716,10 +1696,10 @@
 
       try {
         closeEditModal();
-        mask(true, `SL. No. ${slNo} का रिकॉर्ड Database Server पर अपडेट हो रहा है...`);
+        mask(true, "रिकॉर्ड अपडेट हो रहा है...", `SL. No. ${slNo} का डेटा Database Server पर सेव किया जा रहा है`);
         const out = await requestDatabaseServer("POST", updatePayload);
         alert(out.message || `SL. No. ${slNo} सफलतापूर्वक अपडेट हो गया।`);
-        await syncFromDatabase(false);
+        await syncFromDatabase(false, "डेटा रिफ्रेश हो रहा है...", "अपडेटेड रिकॉर्ड लोड किए जा रहे हैं");
       } catch (err) {
         alert("अपडेट विफल: " + err.message);
       } finally {
@@ -1744,10 +1724,10 @@
       const slNo = document.getElementById("del_slNo").value;
       try {
         closeDeleteModal();
-        mask(true, `SL. No. ${slNo} को Database Server से हटाया जा रहा है...`);
+        mask(true, "रिकॉर्ड हटाया जा रहा है...", `SL. No. ${slNo} को Database Server से हटाकर क्रम पुनः सेट किया जा रहा है`);
         const out = await requestDatabaseServer("POST", { action: "delete", slNo: slNo });
         alert(out.message || "रिकॉर्ड डिलीट हो गया और SL. No. पुनः क्रमबद्ध हो गए।");
-        await syncFromDatabase(false);
+        await syncFromDatabase(false, "डेटा रिफ्रेश हो रहा है...", "शेष रिकॉर्ड लोड किए जा रहे हैं");
       } catch (err) {
         alert("डिलीट विफल: " + err.message);
       } finally {
