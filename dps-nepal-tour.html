@@ -490,65 +490,17 @@
       max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 24px 48px rgba(0,0,0,0.25);
     }
 
-    /* Enhanced Loading Overlay & Progress Bar */
+    /* Loader */
     .loading-mask {
-      position: fixed; inset: 0; background: rgba(9, 30, 58, 0.78);
-      backdrop-filter: blur(4px);
+      position: fixed; inset: 0; background: rgba(9, 30, 58, 0.72);
       display: none; align-items: center; justify-content: center;
-      padding: 20px; z-index: 250;
+      flex-direction: column; gap: 12px; color: #fff; z-index: 250;
     }
     .loading-mask.show { display: flex; }
-
-    .loader-box {
-      background: #ffffff;
-      color: var(--navy);
-      border-radius: 18px;
-      padding: 26px 28px;
-      max-width: 390px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 24px 50px rgba(0,0,0,0.35);
-      border-top: 5px solid var(--gold);
+    .spin {
+      width: 44px; height: 44px; border: 4px solid rgba(255,255,255,0.25);
+      border-top-color: var(--gold); border-radius: 50%; animation: rot 0.8s linear infinite;
     }
-
-    .dual-ring {
-      width: 52px; height: 52px; margin: 0 auto 14px;
-      border: 4px solid #e2e8f0;
-      border-top-color: var(--green);
-      border-right-color: var(--navy);
-      border-radius: 50%;
-      animation: rot 0.8s linear infinite;
-    }
-
-    .loader-sub {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 7px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 14px;
-    }
-
-    .progress-bar-anim {
-      width: 45%;
-      height: 100%;
-      background: linear-gradient(90deg, var(--navy), var(--green), var(--gold));
-      border-radius: 999px;
-      animation: slideBar 1.2s ease-in-out infinite;
-    }
-
-    @keyframes slideBar {
-      0% { transform: translateX(-100%); width: 45%; }
-      50% { width: 70%; }
-      100% { transform: translateX(240%); width: 45%; }
-    }
-
     @keyframes rot { to { transform: rotate(360deg); } }
 
     footer {
@@ -589,14 +541,8 @@
 <body>
 
   <div id="loadingMask" class="loading-mask">
-    <div class="loader-box">
-      <div class="dual-ring"></div>
-      <div id="loadingText" style="font-weight:800; font-size:0.98rem;">कृपया प्रतीक्षा करें...</div>
-      <div id="loadingSubText" class="loader-sub">Database Server से संपर्क किया जा रहा है</div>
-      <div class="progress-track">
-        <div class="progress-bar-anim"></div>
-      </div>
-    </div>
+    <div class="spin"></div>
+    <div id="loadingText" style="font-weight:700;">Database Server से डेटा सिंक हो रहा है...</div>
   </div>
 
   <!-- Top Bar -->
@@ -653,7 +599,7 @@
           <div class="btn-row">
             <button class="btn btn-gold" onclick="goView('register')">Register Your Child (₹2,499)</button>
             <button class="btn btn-ghost" onclick="goView('track')">Search & Print Travel Pass</button>
-            <button class="btn btn-ghost" onclick="syncFromDatabase(false, 'सीटें अपडेट हो रही हैं...', 'Live seat count sync हो रहा है')">↻ Refresh Seats</button>
+            <button class="btn btn-ghost" onclick="syncFromDatabase(false)">↻ Refresh Seats</button>
           </div>
         </div>
 
@@ -870,7 +816,7 @@
             <input type="tel" id="t_mob" placeholder="10-digit mobile number" />
           </div>
           <div class="field">
-            <button class="btn btn-navy" onclick="runTrack()">🔍 Search & Load Travel Pass</button>
+            <button class="btn btn-navy" onclick="runTrack()">Search & Load Travel Pass</button>
           </div>
         </div>
         <div id="trackOut"></div>
@@ -924,7 +870,7 @@
           <div class="card-head">
             <div class="card-title">Database Server Records (Edit, Verify Payment & Delete)</div>
             <div class="btn-row">
-              <button class="btn btn-light btn-sm" onclick="syncFromDatabase(false, 'Database सिंक हो रहा है...', 'नवीनतम रिकॉर्ड लोड किए जा रहे हैं')">↻ Sync Database</button>
+              <button class="btn btn-light btn-sm" onclick="syncFromDatabase(false)">↻ Sync Database</button>
               <button class="btn btn-green btn-sm" onclick="downloadCSV()">⬇ Export CSV</button>
               <button class="btn btn-danger btn-sm" onclick="logoutAdmin()">Logout</button>
             </div>
@@ -1047,9 +993,80 @@
     const DATABASE_SERVER_URL = "https://script.google.com/macros/s/AKfycbx-3kyGfrrPFnBAxm-QUPRPGknXEI6XHZsWvGnuE8KAB2veKxjAwoMPzfFCRca_3w2w/exec";
     const MAX_SEATS = 100;
 
-    // Simple Admin Credentials
-    const ADMIN_USER_ID = "1";
-    const ADMIN_PASSWORD = "1";
+    // Exact 8-bit Binary Encoded SHA-256 Digest for User ID "1" and Password "1"
+    // SHA-256("1") = "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    const ADMIN_UID_BIN = "00110110 01100010 00111000 00110110 01100010 00110010 00110111 00110011 01100110 01100110 00110011 00110100 01100110 00110011 01100101 00110001 00111001 01100100 00110110 01100010 00111000 00110000 00110100 01100101 01100110 00110101 01100001 00110011 01100110 00110101 00110111 00110100 00110111 01100001 01100100 01100001 00110100 01100101 01100001 01100001 00110010 00110010 01100110 00110001 01100100 00110100 00111001 01100011 00110000 00110001 01100101 00110101 00110010 01100100 01100100 00110010 00110111 00111000 00110111 00110101 01100010 00110100 01100010";
+    const ADMIN_PWD_BIN = "00110110 01100010 00111000 00110110 01100010 00110010 00110111 00110011 01100110 01100110 00110011 00110100 01100110 00110011 01100101 00110001 00111001 01100100 00110110 01100010 00111000 00110000 00110100 01100101 01100110 00110101 01100001 00110011 01100110 00110101 00110111 00110100 00110111 01100001 01100100 01100001 00110100 01100101 01100001 01100001 00110010 00110010 01100110 00110001 01100100 00110100 00111001 01100011 00110000 00110001 01100101 00110101 00110010 01100100 01100100 00110010 00110111 00111000 00110111 00110101 01100010 00110100 01100010";
+
+    // Pure JS SHA-256 (Works reliably on both file:// and https://)
+    function pureSha256Hex(ascii) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
+      }
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      let result = "";
+      const words = [];
+      const asciiBitLength = ascii.length * 8;
+      const hash = [];
+      const k = [];
+      let primeCounter = 0;
+      const isComposite = {};
+
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+
+      ascii += "\x80";
+      while ((ascii.length % 64) - 56) ascii += "\x00";
+      for (let i = 0; i < ascii.length; i++) {
+        const j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << (((3 - i) % 4) * 8);
+      }
+      words[words.length] = (asciiBitLength / maxWord) | 0;
+      words[words.length] = asciiBitLength;
+
+      for (let j = 0; j < words.length; ) {
+        const w = words.slice(j, (j += 16));
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 =
+            hash[7] +
+            (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+            ((e & hash[5]) ^ (~e & hash[6])) +
+            k[i] +
+            (w[i] =
+              i < 16
+                ? w[i]
+                : (w[i - 16] +
+                    (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                    w[i - 7] +
+                    (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                  0);
+          const temp2 =
+            (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+            ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash.unshift((temp1 + temp2) | 0);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += (b < 16 ? "0" : "") + b.toString(16);
+        }
+      }
+      return result;
+    }
 
     const DESTINATIONS = [
       {
@@ -1145,9 +1162,12 @@
       document.getElementById("clientIpDisplay").textContent = clientIP;
     }
 
-    function mask(show, msg = "कृपया प्रतीक्षा करें...", subMsg = "Database Server से संपर्क किया जा रहा है") {
+    function decodeBinaryString(binStr) {
+      return binStr.trim().split(/\s+/).map(b => String.fromCharCode(parseInt(b, 2))).join("");
+    }
+
+    function mask(show, msg = "Database Server से जुड़ रहा है...") {
       document.getElementById("loadingText").textContent = msg;
-      document.getElementById("loadingSubText").textContent = subMsg;
       document.getElementById("loadingMask").classList.toggle("show", show);
     }
 
@@ -1184,7 +1204,96 @@
 
     function showMsg(id, type, html) {
       const el = document.getElementById(id);
-      el.className = `alert alert-${type} show`; el.innerHTML = html; }  function clearMsg(id) { const el = document.getElementById(id); el.className = "alert"; el.innerHTML = ""; }  function compressImageToBase64(file, maxWidth = 800, quality = 0.78) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = e => { const img = new Image(); img.onload = () => { const scale = Math.min(1, maxWidth / img.width); const canvas = document.createElement("canvas"); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale); const ctx = canvas.getContext("2d"); ctx.drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL("image/jpeg", quality)); }; img.onerror = reject; img.src = e.target.result; }; reader.onerror = reject; reader.readAsDataURL(file); }); }  async function handlePhotoInput(input) { const f = input.files[0]; if (!f) { photoB64 = ""; photoName = ""; return; } try { mask(true, "फ़ोटो प्रोसेस हो रही है...", "छवि का आकार अनुकूलित किया जा रहा है"); photoB64 = await compressImageToBase64(f); photoName = f.name.replace(/\.[^/.]+$/, "") + ".jpg"; } catch { alert("फोटो प्रोसेस नहीं हो सकी।"); input.value = ""; } finally { mask(false); } }  function handleIdInput(input) { const f = input.files[0]; if (!f) { idB64 = ""; idName = ""; return; } if (f.size > 2.5 * 1024 * 1024) { alert("कृपया ID Proof फ़ाइल 2.5 MB से छोटी चुनें।"); input.value = ""; return; } mask(true, "दस्तावेज़ लोड हो रहा है...", "पहचान पत्र तैयार किया जा रहा है"); const r = new FileReader(); r.onload = () => { idB64 = r.result; idName = f.name; mask(false); }; r.onerror = () => { mask(false); alert("फ़ाइल पढ़ने में त्रुटि हुई।"); }; r.readAsDataURL(f); }  function setupPad() { const c = document.getElementById("sigPad"); const ctx = c.getContext("2d"); let down = false; const resize = () => { const rect = c.getBoundingClientRect(); if (rect.width > 0) { c.width = rect.width; c.height = rect.height; ctx.lineWidth = 2; ctx.strokeStyle = "#091e3a"; } }; resize(); window.addEventListener("resize", resize); const pt = e => { const rect = c.getBoundingClientRect(); const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left; const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top; return { x, y }; }; c.addEventListener("mousedown", e => { down = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }); c.addEventListener("mousemove", e => { if (!down) return; const p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }); window.addEventListener("mouseup", () => down = false); c.addEventListener("touchstart", e => { e.preventDefault(); down = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false }); c.addEventListener("touchmove", e => { e.preventDefault(); if (!down) return; const p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false }); window.addEventListener("touchend", () => down = false); }  function clearPad() { const c = document.getElementById("sigPad"); c.getContext("2d").clearRect(0, 0, c.width, c.height); }  function moveStep(d) { clearMsg("formAlert"); if (d > 0) { const panel = document.querySelector(`.step-panel[data-s="${step}"]`);
+      el.className = `alert alert-${type} show`;
+      el.innerHTML = html;
+    }
+
+    function clearMsg(id) {
+      const el = document.getElementById(id);
+      el.className = "alert";
+      el.innerHTML = "";
+    }
+
+    function compressImageToBase64(file, maxWidth = 800, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoInput(input) {
+      const f = input.files[0];
+      if (!f) { photoB64 = ""; photoName = ""; return; }
+      try {
+        photoB64 = await compressImageToBase64(f);
+        photoName = f.name.replace(/\.[^/.]+$/, "") + ".jpg";
+      } catch {
+        alert("फोटो प्रोसेस नहीं हो सकी।");
+        input.value = "";
+      }
+    }
+
+    function handleIdInput(input) {
+      const f = input.files[0];
+      if (!f) { idB64 = ""; idName = ""; return; }
+      if (f.size > 2.5 * 1024 * 1024) {
+        alert("कृपया ID Proof फ़ाइल 2.5 MB से छोटी चुनें।");
+        input.value = "";
+        return;
+      }
+      const r = new FileReader();
+      r.onload = () => { idB64 = r.result; idName = f.name; };
+      r.readAsDataURL(f);
+    }
+
+    function setupPad() {
+      const c = document.getElementById("sigPad");
+      const ctx = c.getContext("2d");
+      let down = false;
+      const resize = () => {
+        const rect = c.getBoundingClientRect();
+        if (rect.width > 0) { c.width = rect.width; c.height = rect.height; ctx.lineWidth = 2; ctx.strokeStyle = "#091e3a"; }
+      };
+      resize();
+      window.addEventListener("resize", resize);
+      const pt = e => {
+        const rect = c.getBoundingClientRect();
+        const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+        const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+        return { x, y };
+      };
+      c.addEventListener("mousedown", e => { down = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+      c.addEventListener("mousemove", e => { if (!down) return; const p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+      window.addEventListener("mouseup", () => down = false);
+      c.addEventListener("touchstart", e => { e.preventDefault(); down = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+      c.addEventListener("touchmove", e => { e.preventDefault(); if (!down) return; const p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+      window.addEventListener("touchend", () => down = false);
+    }
+
+    function clearPad() {
+      const c = document.getElementById("sigPad");
+      c.getContext("2d").clearRect(0, 0, c.width, c.height);
+    }
+
+    function moveStep(d) {
+      clearMsg("formAlert");
+      if (d > 0) {
+        const panel = document.querySelector(`.step-panel[data-s="${step}"]`);
         for (const el of panel.querySelectorAll("input[required], select[required], textarea[required]")) {
           if (el.type === "checkbox" && !el.checked) {
             showMsg("formAlert", "err", "कृपया सहमति (Consent) बॉक्स टिक करें।");
@@ -1245,7 +1354,113 @@
       setText("kpiReg", total);
       setText("regAvail", avail);
       setText("admTotalVal", total);
-      setText("admVerifiedVal", `₹${verifiedSum.toLocaleString("en-IN")}`); setText("admPendingVal", pendingCount); setText("admAvailVal", avail); }  async function syncFromDatabase(silent, titleMsg = "Database Server सिंक हो रहा है...", subMsg = "नवीनतम डेटा प्राप्त किया जा रहा है") { try { if (!silent) mask(true, titleMsg, subMsg); const data = await requestDatabaseServer("GET"); if (data.status === "success") { records = data.records \vert{}\vert{} []; updateAdminMetrics(); if (admAuthed) drawAdminTable(); } } catch (e) { if (!silent) alert(e.message); } finally { if (!silent) mask(false); } }  async function handleRegisterSubmit(ev) { ev.preventDefault(); clearMsg("formAlert"); const localPhotoPreview = photoB64; const localDocPreview = idB64;  const payload = { studentName: f_studentName.value.trim(), class: f_class.value, section: f_section.value.trim(), rollNo: f_rollNo.value.trim(), dob: f_dob.value, gender: f_gender.value, bloodGroup: f_bloodGroup.value, fatherName: f_fatherName.value.trim(), motherName: f_motherName.value.trim(), guardianName: f_guardianName.value.trim() \vert{}\vert{} "N/A", fatherMobile: f_fatherMobile.value.trim(), motherMobile: f_motherMobile.value.trim(), whatsapp: f_whatsapp.value.trim(), address: f_address.value.trim(), emergencyPerson: f_emergencyPerson.value.trim(), emergencyNumber: f_emergencyNumber.value.trim(), medicalCondition: f_medicalCondition.value.trim() \vert{}\vert{} "None", allergyDetails: f_allergyDetails.value.trim() \vert{}\vert{} "None", regularMedication: f_regularMedication.value.trim() \vert{}\vert{} "None", idProofType: f_idProofType.value, idProofNumber: f_idProofNumber.value.trim(), idProofAttached: idB64 ? "Yes" : "No", specialInstructions: `${f_specialInstructions.value.trim() || "None"} [IP: ${clientIP}]`, paymentMode: f_paymentMode.value, paymentRef: f_paymentRef.value.trim(), feePaid: 2499, parentConsent: f_consentCheck.checked ? "Yes" : "No", studentPhotoBase64: photoB64, studentPhotoName: photoName, idProofBase64: idB64, idProofName: idName };  try { mask(true, "फ़ॉर्म सबमिट हो रहा है...", "विद्यार्थी डेटा, फ़ोटो और दस्तावेज़ Database Server पर सहेजे जा रहे हैं"); const out = await requestDatabaseServer("POST", payload); if (out.status === "success") { showMsg("formAlert", "ok", `पंजीकरण सफल! SL. No.: <strong>${out.slNo}</strong> | Registration ID: <strong>${out.sNo}</strong>`); renderTravelPass(document.getElementById("resultSlip"), { "SL. No.": out.slNo, "S.No.": out.sNo, "Student Full Name": payload.studentName, "Class": payload.class, "Section": payload.section, "Roll No.": payload.rollNo, "Blood Group": payload.bloodGroup, "Father's Name": payload.fatherName, "WhatsApp Number": payload.whatsapp, "Emergency Contact Number": payload.emergencyNumber, "Identity Proof Type": payload.idProofType, "Identity Proof Number": payload.idProofNumber, "Payment Mode": payload.paymentMode, "Payment Reference / Receipt No.": payload.paymentRef, "Fee Paid (₹)": payload.feePaid, "Parent/Guardian Consent (Yes/No)": payload.parentConsent, "Student Photo Link": out.photoUrl \vert{}\vert{} localPhotoPreview, "Identity Proof File Link": out.idProofUrl \vert{}\vert{} localDocPreview }, localPhotoPreview, localDocPreview);  regForm.reset(); photoB64 = ""; idB64 = ""; clearPad(); step = 1; moveStep(0); await syncFromDatabase(true); } else { showMsg("formAlert", "err", out.message \vert{}\vert{} "पंजीकरण पूरा नहीं हो सका।"); } } catch (err) { showMsg("formAlert", "err", err.message \vert{}\vert{} "Database Server त्रुटि।"); } finally { mask(false); } }  function toDisplayImgUrl(url) { if (!url) return ""; if (url.startsWith("data:image")) return url; const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/); if (m && m[1]) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w400`;
+      setText("admVerifiedVal", `₹${verifiedSum.toLocaleString("en-IN")}`);
+      setText("admPendingVal", pendingCount);
+      setText("admAvailVal", avail);
+    }
+
+    async function syncFromDatabase(silent) {
+      try {
+        if (!silent) mask(true, "Database Server से डेटा लोड हो रहा है...");
+        const data = await requestDatabaseServer("GET");
+        if (data.status === "success") {
+          records = data.records || [];
+          updateAdminMetrics();
+          if (admAuthed) drawAdminTable();
+        }
+      } catch (e) {
+        if (!silent) alert(e.message);
+      } finally {
+        if (!silent) mask(false);
+      }
+    }
+
+    async function handleRegisterSubmit(ev) {
+      ev.preventDefault();
+      clearMsg("formAlert");
+      const localPhotoPreview = photoB64;
+      const localDocPreview = idB64;
+
+      const payload = {
+        studentName: f_studentName.value.trim(),
+        class: f_class.value,
+        section: f_section.value.trim(),
+        rollNo: f_rollNo.value.trim(),
+        dob: f_dob.value,
+        gender: f_gender.value,
+        bloodGroup: f_bloodGroup.value,
+        fatherName: f_fatherName.value.trim(),
+        motherName: f_motherName.value.trim(),
+        guardianName: f_guardianName.value.trim() || "N/A",
+        fatherMobile: f_fatherMobile.value.trim(),
+        motherMobile: f_motherMobile.value.trim(),
+        whatsapp: f_whatsapp.value.trim(),
+        address: f_address.value.trim(),
+        emergencyPerson: f_emergencyPerson.value.trim(),
+        emergencyNumber: f_emergencyNumber.value.trim(),
+        medicalCondition: f_medicalCondition.value.trim() || "None",
+        allergyDetails: f_allergyDetails.value.trim() || "None",
+        regularMedication: f_regularMedication.value.trim() || "None",
+        idProofType: f_idProofType.value,
+        idProofNumber: f_idProofNumber.value.trim(),
+        idProofAttached: idB64 ? "Yes" : "No",
+        specialInstructions: `${f_specialInstructions.value.trim() || "None"} [IP: ${clientIP}]`,
+        paymentMode: f_paymentMode.value,
+        paymentRef: f_paymentRef.value.trim(),
+        feePaid: 2499,
+        parentConsent: f_consentCheck.checked ? "Yes" : "No",
+        studentPhotoBase64: photoB64,
+        studentPhotoName: photoName,
+        idProofBase64: idB64,
+        idProofName: idName
+      };
+
+      try {
+        mask(true, "डेटा और दस्तावेज़ Database Server पर सुरक्षित किए जा रहे हैं...");
+        const out = await requestDatabaseServer("POST", payload);
+        if (out.status === "success") {
+          showMsg("formAlert", "ok", `पंजीकरण सफल! SL. No.: <strong>${out.slNo}</strong> | Registration ID: <strong>${out.sNo}</strong>`);
+          renderTravelPass(document.getElementById("resultSlip"), {
+            "SL. No.": out.slNo,
+            "S.No.": out.sNo,
+            "Student Full Name": payload.studentName,
+            "Class": payload.class,
+            "Section": payload.section,
+            "Roll No.": payload.rollNo,
+            "Blood Group": payload.bloodGroup,
+            "Father's Name": payload.fatherName,
+            "WhatsApp Number": payload.whatsapp,
+            "Emergency Contact Number": payload.emergencyNumber,
+            "Identity Proof Type": payload.idProofType,
+            "Identity Proof Number": payload.idProofNumber,
+            "Payment Mode": payload.paymentMode,
+            "Payment Reference / Receipt No.": payload.paymentRef,
+            "Fee Paid (₹)": payload.feePaid,
+            "Parent/Guardian Consent (Yes/No)": payload.parentConsent,
+            "Student Photo Link": out.photoUrl || localPhotoPreview,
+            "Identity Proof File Link": out.idProofUrl || localDocPreview
+          }, localPhotoPreview, localDocPreview);
+
+          regForm.reset();
+          photoB64 = ""; idB64 = "";
+          clearPad();
+          step = 1; moveStep(0);
+          await syncFromDatabase(true);
+        } else {
+          showMsg("formAlert", "err", out.message || "पंजीकरण पूरा नहीं हो सका।");
+        }
+      } catch (err) {
+        showMsg("formAlert", "err", err.message || "Database Server त्रुटि।");
+      } finally {
+        mask(false);
+      }
+    }
+
+    function toDisplayImgUrl(url) {
+      if (!url) return "";
+      if (url.startsWith("data:image")) return url;
+      const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m && m[1]) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w400`;
       return url;
     }
 
@@ -1298,13 +1513,13 @@
 
             <div class="pass-meta-grid">
               <div class="pass-meta-item"><span>Student Full Name</span><strong>${rec["Student Full Name"] || "-"}</strong></div>
-              <div class="pass-meta-item"><span>Class / Section / Roll</span><strong>${rec["Class"] || "-"} / ${rec["Section"] \vert{}\vert{} "-"} / #${rec["Roll No."] || "-"}</strong></div>
+              <div class="pass-meta-item"><span>Class / Section / Roll</span><strong>${rec["Class"] || "-"} / ${rec["Section"] || "-"} / #${rec["Roll No."] || "-"}</strong></div>
               <div class="pass-meta-item"><span>Father's Name</span><strong>${rec["Father's Name"] || "-"}</strong></div>
               <div class="pass-meta-item"><span>Blood Group</span><strong>${rec["Blood Group"] || "-"}</strong></div>
               <div class="pass-meta-item"><span>WhatsApp / Mobile</span><strong>${rec["WhatsApp Number"] || rec["Father's/Guardian's Mobile No."] || "-"}</strong></div>
               <div class="pass-meta-item"><span>Emergency Contact</span><strong>${rec["Emergency Contact Number"] || "-"}</strong></div>
-              <div class="pass-meta-item"><span>Identity Proof</span><strong>${rec["Identity Proof Type"] \vert{}\vert{} "-"} (${rec["Identity Proof Number"] || "-"})</strong></div>
-              <div class="pass-meta-item"><span>Payment & Fee</span><strong>${rec["Payment Mode"] || "-"} • ₹${rec["Fee Paid (₹)"] \vert{}\vert{} 0} (${rec["Payment Reference / Receipt No."] || "-"})</strong></div>
+              <div class="pass-meta-item"><span>Identity Proof</span><strong>${rec["Identity Proof Type"] || "-"} (${rec["Identity Proof Number"] || "-"})</strong></div>
+              <div class="pass-meta-item"><span>Payment & Fee</span><strong>${rec["Payment Mode"] || "-"} • ₹${rec["Fee Paid (₹)"] || 0} (${rec["Payment Reference / Receipt No."] || "-"})</strong></div>
             </div>
 
             <div class="pass-qr-card">
@@ -1334,7 +1549,7 @@
       const qrBox = document.getElementById(qrElemId);
       if (qrBox && typeof QRCode !== "undefined") {
         new QRCode(qrBox, {
-          text: `DPS-SAHARSA|ID:${sNo}\vert{}SL:${rec["SL. No."]}|NAME:${rec["Student Full Name"]}\vert{}CLASS:${rec["Class"]}-${rec["Section"]}\vert{}FEE:${rec["Fee Paid (₹)"]}`,
+          text: `DPS-SAHARSA|ID:${sNo}|SL:${rec["SL. No."]}|NAME:${rec["Student Full Name"]}|CLASS:${rec["Class"]}-${rec["Section"]}|FEE:${rec["Fee Paid (₹)"]}`,
           width: 114,
           height: 114,
           colorDark: "#091e3a",
@@ -1345,6 +1560,7 @@
 
     async function runTrack() {
       clearMsg("trackAlert");
+      await syncFromDatabase(false);
       const qId = t_id.value.trim().toLowerCase();
       const qMob = t_mob.value.trim();
 
@@ -1352,8 +1568,6 @@
         showMsg("trackAlert", "err", "कृपया Registration ID, SL. No., Student Name या Mobile Number दर्ज करें।");
         return;
       }
-
-      await syncFromDatabase(false, "विद्यार्थी खोजा जा रहा है...", "Database Server में रिकॉर्ड और Travel Pass तैयार किया जा रहा है");
 
       const found = records.find(r => {
         const matchText = qId && (
@@ -1376,7 +1590,50 @@
         return;
       }
 
-      showMsg("trackAlert", "ok", `Travel Pass तैयार है: <strong>${found["Student Full Name"]}</strong> (${found["S.No."]})`); renderTravelPass(trackOut, found); }  // ==================== SIMPLE ADMIN AUTH (USER ID: 1, PASSWORD: 1) ==================== async function loginAdmin(ev) { ev.preventDefault(); clearMsg("admLoginAlert"); const uidInput = document.getElementById("admUserId").value.trim(); const pwdInput = document.getElementById("admPassword").value.trim();  if (uidInput !== ADMIN_USER_ID \vert{}\vert{} pwdInput !== ADMIN_PASSWORD) { showMsg("admLoginAlert", "err", "अमान्य Admin User ID या Password!"); return; }  admAuthed = true; document.getElementById("admLoginCard").style.display = "none"; document.getElementById("admPanel").style.display = "block"; await syncFromDatabase(false, "Admin Dashboard खुल रहा है...", "Database Server से रिकॉर्ड लोड किए जा रहे हैं"); }  function logoutAdmin() { admAuthed = false; document.getElementById("admPanel").style.display = "none"; document.getElementById("admLoginCard").style.display = "block"; document.getElementById("admUserId").value = ""; document.getElementById("admPassword").value = ""; }  function drawAdminTable() { const q = (document.getElementById("admSearch")?.value \vert{}\vert{} "").trim().toLowerCase(); const cls = document.getElementById("admFilterClass")?.value \vert{}\vert{} "";  const list = records.filter(r => { if (cls && String(r["Class"] \vert{}\vert{} "").trim() !== cls) return false; if (q) { const hay = `${r["SL. No."]} ${r["S.No."]} ${r["Student Full Name"]} ${r["WhatsApp Number"]} ${r["Father's/Guardian's Mobile No."]}`.toLowerCase();
+      showMsg("trackAlert", "ok", `Travel Pass तैयार है: <strong>${found["Student Full Name"]}</strong> (${found["S.No."]})`);
+      renderTravelPass(trackOut, found);
+    }
+
+    // ==================== ADMIN AUTH (PURE JS SHA-256 + BINARY) ====================
+    async function loginAdmin(ev) {
+      ev.preventDefault();
+      clearMsg("admLoginAlert");
+      const uidInput = document.getElementById("admUserId").value.trim();
+      const pwdInput = document.getElementById("admPassword").value.trim();
+
+      const uidHash = pureSha256Hex(uidInput);
+      const pwdHash = pureSha256Hex(pwdInput);
+
+      const expectedUidHash = decodeBinaryString(ADMIN_UID_BIN);
+      const expectedPwdHash = decodeBinaryString(ADMIN_PWD_BIN);
+
+      if (uidHash !== expectedUidHash || pwdHash !== expectedPwdHash) {
+        showMsg("admLoginAlert", "err", "अमान्य Admin User ID या Password!");
+        return;
+      }
+
+      admAuthed = true;
+      document.getElementById("admLoginCard").style.display = "none";
+      document.getElementById("admPanel").style.display = "block";
+      await syncFromDatabase(false);
+    }
+
+    function logoutAdmin() {
+      admAuthed = false;
+      document.getElementById("admPanel").style.display = "none";
+      document.getElementById("admLoginCard").style.display = "block";
+      document.getElementById("admUserId").value = "";
+      document.getElementById("admPassword").value = "";
+    }
+
+    function drawAdminTable() {
+      const q = (document.getElementById("admSearch")?.value || "").trim().toLowerCase();
+      const cls = document.getElementById("admFilterClass")?.value || "";
+
+      const list = records.filter(r => {
+        if (cls && String(r["Class"] || "").trim() !== cls) return false;
+        if (q) {
+          const hay = `${r["SL. No."]} ${r["S.No."]} ${r["Student Full Name"]} ${r["WhatsApp Number"]} ${r["Father's/Guardian's Mobile No."]}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1396,14 +1653,121 @@
             <td><strong>${sl}</strong></td>
             <td>${r["S.No."] || "-"}</td>
             <td><strong>${r["Student Full Name"] || "-"}</strong></td>
-            <td>${r["Class"] || "-"} - ${r["Section"] \vert{}\vert{} "-"} (#${r["Roll No."] || "-"})</td>
+            <td>${r["Class"] || "-"} - ${r["Section"] || "-"} (#${r["Roll No."] || "-"})</td>
             <td>${r["WhatsApp Number"] || r["Father's/Guardian's Mobile No."] || "-"}</td>
             <td>
               <span class="${isPaid ? "badge-paid" : "badge-pend"}">${isPaid ? "VERIFIED" : "PENDING"}</span><br/>
-              <small style="color:var(--muted);">${r["Payment Mode"] \vert{}\vert{} "-"} (${ref || "-"})</small>
+              <small style="color:var(--muted);">${r["Payment Mode"] || "-"} (${ref || "-"})</small>
             </td>
             <td>₹${r["Fee Paid (₹)"] || 0}</td>
-            <td>${pUrl} \vert{}${dUrl}</td>
+            <td>${pUrl} | ${dUrl}</td>
             <td>
               <div style="display:flex; gap:6px;">
-                <button class="btn btn-navy btn-sm" onclick="openEditModal('${sl}')
+                <button class="btn btn-navy btn-sm" onclick="openEditModal('${sl}')">Edit / Verify</button>
+                <button class="btn btn-danger btn-sm" onclick="openDeleteModal('${sl}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="9" style="text-align:center; padding:18px;">Database Server में कोई रिकॉर्ड नहीं मिला।</td></tr>`;
+    }
+
+    function openEditModal(slNo) {
+      const rec = records.find(r => String(r["SL. No."]) === String(slNo));
+      if (!rec) return;
+
+      document.getElementById("editSlBadge").textContent = slNo;
+      document.getElementById("edit_slNo").value = slNo;
+      document.getElementById("edit_studentName").value = rec["Student Full Name"] || "";
+      document.getElementById("edit_class").value = rec["Class"] || "VII";
+      document.getElementById("edit_section").value = rec["Section"] || "";
+      document.getElementById("edit_rollNo").value = rec["Roll No."] || "";
+      document.getElementById("edit_fatherName").value = rec["Father's Name"] || "";
+      document.getElementById("edit_whatsapp").value = rec["WhatsApp Number"] || rec["Father's/Guardian's Mobile No."] || "";
+      document.getElementById("edit_paymentMode").value = rec["Payment Mode"] || "Cash (Verified)";
+      document.getElementById("edit_paymentRef").value = rec["Payment Reference / Receipt No."] || `CASH-REC-${slNo}`;
+      document.getElementById("edit_feePaid").value = rec["Fee Paid (₹)"] || 2499;
+      document.getElementById("edit_parentConsent").value = rec["Parent/Guardian Consent (Yes/No)"] || "Yes";
+
+      document.getElementById("editModal").classList.add("show");
+    }
+
+    function closeEditModal() {
+      document.getElementById("editModal").classList.remove("show");
+    }
+
+    async function saveEditModal(ev) {
+      ev.preventDefault();
+      const slNo = document.getElementById("edit_slNo").value;
+      const updatePayload = {
+        action: "update",
+        slNo: slNo,
+        studentName: document.getElementById("edit_studentName").value.trim(),
+        class: document.getElementById("edit_class").value,
+        section: document.getElementById("edit_section").value.trim(),
+        rollNo: document.getElementById("edit_rollNo").value.trim(),
+        fatherName: document.getElementById("edit_fatherName").value.trim(),
+        whatsapp: document.getElementById("edit_whatsapp").value.trim(),
+        paymentMode: document.getElementById("edit_paymentMode").value,
+        paymentRef: document.getElementById("edit_paymentRef").value.trim(),
+        feePaid: parseInt(document.getElementById("edit_feePaid").value, 10) || 2499,
+        parentConsent: document.getElementById("edit_parentConsent").value
+      };
+
+      try {
+        closeEditModal();
+        mask(true, `SL. No. ${slNo} का रिकॉर्ड Database Server पर अपडेट हो रहा है...`);
+        const out = await requestDatabaseServer("POST", updatePayload);
+        alert(out.message || `SL. No. ${slNo} सफलतापूर्वक अपडेट हो गया।`);
+        await syncFromDatabase(false);
+      } catch (err) {
+        alert("अपडेट विफल: " + err.message);
+      } finally {
+        mask(false);
+      }
+    }
+
+    function openDeleteModal(slNo) {
+      const rec = records.find(r => String(r["SL. No."]) === String(slNo));
+      if (!rec) return;
+      document.getElementById("del_slNo").value = slNo;
+      document.getElementById("delSlText").textContent = slNo;
+      document.getElementById("delNameText").textContent = rec["Student Full Name"] || "";
+      document.getElementById("deleteModal").classList.add("show");
+    }
+
+    function closeDeleteModal() {
+      document.getElementById("deleteModal").classList.remove("show");
+    }
+
+    async function confirmDeleteRecord() {
+      const slNo = document.getElementById("del_slNo").value;
+      try {
+        closeDeleteModal();
+        mask(true, `SL. No. ${slNo} को Database Server से हटाया जा रहा है...`);
+        const out = await requestDatabaseServer("POST", { action: "delete", slNo: slNo });
+        alert(out.message || "रिकॉर्ड डिलीट हो गया और SL. No. पुनः क्रमबद्ध हो गए।");
+        await syncFromDatabase(false);
+      } catch (err) {
+        alert("डिलीट विफल: " + err.message);
+      } finally {
+        mask(false);
+      }
+    }
+
+    function downloadCSV() {
+      if (!records.length) return alert("Database Server में कोई रिकॉर्ड उपलब्ध नहीं है।");
+      const cols = Object.keys(records[0]);
+      const lines = [
+        cols.map(c => `"${String(c).replace(/"/g, '""')}"`).join(","),
+        ...records.map(r => cols.map(c => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "DPS_Saharsa_Nepal_Tour_Database_2026.csv";
+      a.click();
+    }
+  </script>
+</body>
+</html>
