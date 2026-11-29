@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DPS Saharsa – International Educational Tour Portal (Nepal 2026)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --navy: #091e3a;
+      --navy-2: #123564;
+      --green: #15803d;
+      --green-dark: #14532d;
+      --green-soft: #dcfce7;
+      --gold: #eab308;
+      --gold-soft: #fef9c3;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 16px;
+      --shadow: 0 14px 34px -10px rgba(9, 30, 58, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* Top Strip */
+    .topbar {
+      background: var(--navy);
+      color: #f8fafc;
+      padding: 8px 18px;
+      font-size: 0.8rem;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ip-chip {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.24);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: #fde047;
+    }
+
+    .live-dot {
+      background: var(--green);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.72rem;
+      margin-left: 6px;
+    }
+
+    /* Header */
+    header {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 3px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      box-shadow: 0 4px 16px rgba(9, 30, 58, 0.08);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      width: 54px; height: 54px; object-fit: contain;
+      border-radius: 12px; border: 1px solid var(--border); background: #fff; padding: 3px;
+    }
+    .brand-crest {
+      display: none; width: 54px; height: 54px; border-radius: 12px;
+      background: var(--navy); color: var(--gold); font-weight: 800;
+      align-items: center; justify-content: center; font-size: 0.95rem;
+    }
+    .brand-title { font-weight: 800; font-size: 1.08rem; color: var(--navy); }
+    .brand-sub { font-size: 0.76rem; color: var(--muted); }
+
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav-btn {
+      border: 1px solid var(--border); background: #f8fafc; color: var(--navy);
+      padding: 9px 15px; border-radius: 10px; font-weight: 700; font-size: 0.85rem;
+      cursor: pointer; transition: 0.18s ease;
+    }
+    .nav-btn:hover { background: #e2e8f0; transform: translateY(-1px); }
+    .nav-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .nav-btn.cta { background: var(--green); color: #fff; border-color: var(--green); }
+    .nav-btn.cta.active { background: var(--green-dark); box-shadow: 0 0 0 2px var(--gold); }
+
+    .wrap { max-width: 1280px; margin: 24px auto; padding: 0 18px 54px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero + Full-Length Portrait Banner Split */
+    .hero-split {
+      display: grid;
+      grid-template-columns: 1.35fr 0.75fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-split { grid-template-columns: 1fr; }
+    }
+
+    .hero {
+      background: linear-gradient(130deg, var(--navy) 0%, var(--navy-2) 55%, var(--green) 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero-badge {
+      display: inline-block; width: fit-content;
+      background: var(--gold); color: var(--navy);
+      font-weight: 800; font-size: 0.75rem;
+      padding: 4px 13px; border-radius: 999px; margin-bottom: 12px;
+    }
+
+    .hero h1 { font-size: clamp(1.5rem, 2.8vw, 2.2rem); font-weight: 800; margin-bottom: 10px; }
+    .hero p { color: #e2e8f0; margin-bottom: 20px; font-size: 0.95rem; }
+
+    .portrait-banner-card {
+      background: var(--card);
+      border-radius: 20px;
+      border: 2px solid var(--gold);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .portrait-banner-card img {
+      width: 100%;
+      height: 100%;
+      min-height: 300px;
+      max-height: 460px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .portrait-caption {
+      background: var(--navy);
+      color: #fde047;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      text-align: center;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 0.88rem;
+      border: none; cursor: pointer; transition: 0.16s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+    .btn-light { background: #f8fafc; color: var(--navy); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 8px; }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 15px;
+      margin-bottom: 24px;
+    }
+
+    .kpi {
+      background: var(--card); border: 1px solid #e2e8f0; border-top: 4px solid var(--navy);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+    }
+    .kpi.green { border-top-color: var(--green); }
+    .kpi.gold { border-top-color: var(--gold); }
+    .kpi-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 1.55rem; font-weight: 800; color: var(--navy); margin-top: 4px; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    .card {
+      background: var(--card); border: 1px solid #e2e8f0; border-radius: 18px;
+      padding: 24px; box-shadow: var(--shadow); margin-bottom: 24px;
+    }
+
+    .card-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid #e2e8f0;
+    }
+    .card-title { font-size: 1.18rem; font-weight: 800; color: var(--navy); }
+
+    /* 8 Destinations with Photos */
+    .dest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 18px;
+    }
+
+    .dest-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(9,30,58,0.06);
+      transition: 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dest-card:hover {
+      border-color: var(--green);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(21,128,61,0.12);
+    }
+
+    .dest-photo {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      background: #e2e8f0;
+    }
+
+    .dest-body { padding: 14px 16px; flex: 1; }
+
+    .dest-tag {
+      display: inline-block; background: var(--navy); color: var(--gold);
+      font-size: 0.7rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin-bottom: 6px;
+    }
+
+    .dest-body h4 { color: var(--navy); font-size: 1rem; margin-bottom: 5px; }
+    .dest-body p { color: var(--muted); font-size: 0.84rem; }
+
+    /* Form & Stepper */
+    .stepper {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 22px;
+    }
+    @media (max-width: 740px) { .stepper { grid-template-columns: repeat(3, 1fr); } }
+
+    .step-chip {
+      padding: 10px 6px; text-align: center; border-radius: 10px;
+      font-size: 0.78rem; font-weight: 700; background: #f1f5f9; color: var(--muted); border: 1px solid #e2e8f0;
+    }
+    .step-chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .step-chip.done { background: var(--green-soft); color: var(--green); border-color: #86efac; }
+
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 15px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.span-2 { grid-column: 1 / -1; }
+    label { font-size: 0.83rem; font-weight: 700; color: var(--navy); }
+    .req { color: var(--danger); }
+
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 0.9rem; font-family: inherit; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--navy-2); box-shadow: 0 0 0 3px rgba(18, 53, 100, 0.12);
+    }
+
+    .consent-box {
+      background: var(--gold-soft); border: 1px solid #facc15;
+      border-radius: 12px; padding: 14px 16px; font-size: 0.88rem; margin-bottom: 14px;
+    }
+
+    canvas.sig {
+      width: 100%; height: 120px; border: 2px dashed #94a3b8;
+      border-radius: 10px; background: #fff; touch-action: none;
+    }
+
+    .step-actions {
+      display: flex; justify-content: space-between; gap: 10px;
+      margin-top: 22px; padding-top: 16px; border-top: 1px solid #e2e8f0;
+    }
+
+    .alert {
+      display: none; padding: 12px 15px; border-radius: 10px;
+      margin-bottom: 16px; font-size: 0.88rem; font-weight: 600;
+    }
+    .alert.show { display: block; }
+    .alert-err { background: var(--danger-soft); color: var(--danger); border: 1px solid #fca5a5; }
+    .alert-ok { background: var(--green-soft); color: #14532d; border: 1px solid #86efac; }
+    .alert-info { background: #e0f2fe; color: #0c4a6e; border: 1px solid #7dd3fc; }
+
+    /* Travel Pass & Acknowledgement Design */
+    .pass-sheet {
+      border: 2px solid var(--navy);
+      border-radius: 18px;
+      background: #ffffff;
+      overflow: hidden;
+      margin-top: 18px;
+      box-shadow: 0 16px 36px rgba(9,30,58,0.14);
+    }
+
+    .pass-header {
+      background: linear-gradient(95deg, var(--navy) 0%, var(--navy-2) 65%, var(--green) 100%);
+      color: #fff;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 4px solid var(--gold);
+    }
+
+    .pass-sub-strip {
+      background: #fef9c3;
+      color: #0f172a;
+      padding: 8px 22px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #fde047;
+    }
+
+    .pass-main {
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 155px 1fr 155px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .pass-main { grid-template-columns: 1fr; text-align: center; }
+    }
+
+    .pass-portrait {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .pass-portrait img {
+      width: 130px;
+      height: 152px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid var(--navy);
+      background: #e2e8f0;
+    }
+
+    .pass-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px 16px;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    .pass-meta-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 11px;
+    }
+
+    .pass-meta-item span {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .pass-meta-item strong {
+      color: var(--navy);
+      font-size: 0.88rem;
+    }
+
+    .pass-qr-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pass-doc-footer {
+      background: #f1f5f9;
+      border-top: 1px solid #cbd5e1;
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .doc-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82rem;
+    }
+
+    .doc-preview-box img {
+      max-height: 92px;
+      max-width: 140px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid #94a3b8;
+      background: #fff;
+      padding: 3px;
+    }
+
+    /* Admin Table & Cards */
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .table-box { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th { background: var(--navy); color: #fff; padding: 11px 12px; text-align: left; white-space: nowrap; }
+    td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+    tr:hover td { background: #f8fafc; }
+
+    .badge-paid { background: var(--green-soft); color: var(--green); padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 0.74rem; }
+    .badge-pend { background: var(--gold-soft); color: #854d0e; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 0.74rem; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(9, 30, 58, 0.65);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 150;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      background: #fff; border-radius: 16px; max-width: 650px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 24px 48px rgba(0,0,0,0.25);
+    }
+
+    /* Enhanced Loading Overlay & Progress Bar */
+    .loading-mask {
+      position: fixed; inset: 0; background: rgba(9, 30, 58, 0.78);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px; z-index: 250;
+    }
+    .loading-mask.show { display: flex; }
+
+    .loader-box {
+      background: #ffffff;
+      color: var(--navy);
+      border-radius: 18px;
+      padding: 26px 28px;
+      max-width: 390px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(0,0,0,0.35);
+      border-top: 5px solid var(--gold);
+    }
+
+    .dual-ring {
+      width: 52px; height: 52px; margin: 0 auto 14px;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--green);
+      border-right-color: var(--navy);
+      border-radius: 50%;
+      animation: rot 0.8s linear infinite;
+    }
+
+    .loader-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    .progress-bar-anim {
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy), var(--green), var(--gold));
+      border-radius: 999px;
+      animation: slideBar 1.2s ease-in-out infinite;
+    }
+
+    @keyframes slideBar {
+      0% { transform: translateX(-100%); width: 45%; }
+      50% { width: 70%; }
+      100% { transform: translateX(240%); width: 45%; }
+    }
+
+    @keyframes rot { to { transform: rotate(360deg); } }
+
+    footer {
+      background: var(--navy); color: #e2e8f0; padding: 24px 18px;
+      font-size: 0.84rem; border-top: 3px solid var(--gold);
+    }
+    .footer-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    }
+    footer a { color: var(--gold); text-decoration: none; font-weight: 700; }
+    footer a:hover { text-decoration: underline; }
+
+    /* PRINT ONLY THE TRAVEL PASS */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      .printable-pass-target,
+      .printable-pass-target * {
+        visibility: visible !important;
+      }
+      .printable-pass-target {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: 2px solid #000 !important;
+      }
+      .no-print-pass {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loadingMask" class="loading-mask">
+    <div class="loader-box">
+      <div class="dual-ring"></div>
+      <div id="loadingText" style="font-weight:800; font-size:0.98rem;">कृपया प्रतीक्षा करें...</div>
+      <div id="loadingSubText" class="loader-sub">Database Server से संपर्क किया जा रहा है</div>
+      <div class="progress-track">
+        <div class="progress-bar-anim"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span><strong>Sr. Sec. Delhi Public School, Saharsa</strong> • School No.: 65321 • CBSE Aff. No.: 330325</span>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="ip-chip">IP Address: <strong id="clientIpDisplay">Detecting...</strong></span>
+        <span>Tour: <strong>4–5 Dec 2026</strong> <span class="live-dot">SERVER LIVE</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img
+          src="https://www.dpssaharsa.com/assets/dps-saharsa-logo.png"
+          alt="DPS Saharsa Logo"
+          onerror="this.style.display='none'; document.getElementById('crestFallback').style.display='flex';"
+        />
+        <div id="crestFallback" class="brand-crest">DPS</div>
+        <div>
+          <div class="brand-title">Delhi Public School, Saharsa</div>
+          <div class="brand-sub">Main Road, N.H.-107, Patuaha, Saharsa, Bihar – 852202</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-view="home" onclick="goView('home')">Tour Portal</button>
+        <button class="nav-btn cta" data-view="register" onclick="goView('register')">Register Student</button>
+        <button class="nav-btn" data-view="track" onclick="goView('track')">Search & Travel Pass</button>
+        <button class="nav-btn" data-view="admin" onclick="goView('admin')">Admin Panel</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="connBanner" class="alert alert-info show">
+      <strong>Central Database Server:</strong> सभी विद्यार्थी रिकॉर्ड, फ़ोटो और पहचान दस्तावेज़ सुरक्षित रूप से स्कूल के Central Database Server पर संग्रहीत होते हैं।
+    </div>
+
+    <!-- ==================== 1. HOME VIEW ==================== -->
+    <section id="view-home" class="view active">
+      <div class="hero-split">
+        <div class="hero">
+          <div class="hero-badge">International Educational Tour • Classes VII–X</div>
+          <h1>2 Days Nepal Tour – 4–5 December 2026</h1>
+          <p>
+            Sr. Sec. Delhi Public School, Saharsa द्वारा आयोजित शैक्षणिक भ्रमण में विद्यार्थियों को नेपाल के 8 प्रमुख स्थलों का
+            भ्रमण कराया जाएगा। कुल सीटें <strong>100</strong> (First Come, First Served) और शुल्क <strong>₹2,499</strong> प्रति विद्यार्थी है।
+          </p>
+          <div class="btn-row">
+            <button class="btn btn-gold" onclick="goView('register')">Register Your Child (₹2,499)</button>
+            <button class="btn btn-ghost" onclick="goView('track')">Search & Print Travel Pass</button>
+            <button class="btn btn-ghost" onclick="syncFromDatabase(false, 'सीटें अपडेट हो रही हैं...', 'Live seat count sync हो रहा है')">↻ Refresh Seats</button>
+          </div>
+        </div>
+
+        <div class="portrait-banner-card">
+          <img
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNKyk7Qaz0OmHZdE5ANgILlVzcwryD5alQjO5rPQXo5bvDU25ZbrTjHr8&s=10"
+            alt="Nepal Educational Tour Portrait Banner"
+            onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/1/13/Vedetar_2019_web_small.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original'"
+          />
+          <div class="portrait-caption">NEPAL INTERNATIONAL TOUR • 4–5 DECEMBER 2026</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Tour Dates</div>
+          <div class="kpi-val">4–5 Dec 2026</div>
+          <div class="kpi-sub">2 Days International Tour</div>
+        </div>
+        <div class="kpi gold">
+          <div class="kpi-label">Registration Fee</div>
+          <div class="kpi-val">₹2,499</div>
+          <div class="kpi-sub">Online / Cash at School</div>
+        </div>
+        <div class="kpi green">
+          <div class="kpi-label">Seats Available</div>
+          <div class="kpi-val"><span id="kpiAvail">100</span> / 100</div>
+          <div class="kpi-sub">Database Records: <strong id="kpiReg">0</strong></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Eligible Classes</div>
+          <div class="kpi-val">VII – X</div>
+          <div class="kpi-sub">First Come, First Served</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">8 Nepal Tour Destinations</div>
+          <button class="btn btn-light btn-sm" onclick="toggleDestLang()" id="langBtn">English Names</button>
+        </div>
+        <div id="destList" class="dest-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. REGISTER VIEW ==================== -->
+    <section id="view-register" class="view">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Student Registration Form (₹2,499)</div>
+          <div style="font-size:0.85rem; font-weight:700; color:var(--green);">Seats Left: <span id="regAvail">100</span>/100</div>
+        </div>
+
+        <div id="formAlert" class="alert"></div>
+
+        <div class="stepper" id="stepper">
+          <div class="step-chip active" data-s="1">1. Student</div>
+          <div class="step-chip" data-s="2">2. Parents</div>
+          <div class="step-chip" data-s="3">3. Health</div>
+          <div class="step-chip" data-s="4">4. Documents</div>
+          <div class="step-chip" data-s="5">5. Consent</div>
+          <div class="step-chip" data-s="6">6. Payment</div>
+        </div>
+
+        <form id="regForm" onsubmit="handleRegisterSubmit(event)">
+          <div class="step-panel active" data-s="1">
+            <div class="grid-2">
+              <div class="field"><label>Student Full Name <span class="req">*</span></label><input type="text" id="f_studentName" required /></div>
+              <div class="field">
+                <label>Class <span class="req">*</span></label>
+                <select id="f_class" required>
+                  <option value="">-- Select --</option>
+                  <option value="VII">VII</option>
+                  <option value="VIII">VIII</option>
+                  <option value="IX">IX</option>
+                  <option value="X">X</option>
+                </select>
+              </div>
+              <div class="field"><label>Section <span class="req">*</span></label><input type="text" id="f_section" required placeholder="A" /></div>
+              <div class="field"><label>Roll No. <span class="req">*</span></label><input type="text" id="f_rollNo" required placeholder="12" /></div>
+              <div class="field"><label>Date of Birth <span class="req">*</span></label><input type="date" id="f_dob" required /></div>
+              <div class="field">
+                <label>Gender <span class="req">*</span></label>
+                <select id="f_gender" required>
+                  <option value="">-- Select --</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Blood Group <span class="req">*</span></label>
+                <select id="f_bloodGroup" required>
+                  <option value="">-- Select --</option>
+                  <option value="A+">A+</option><option value="A-">A-</option>
+                  <option value="B+">B+</option><option value="B-">B-</option>
+                  <option value="O+">O+</option><option value="O-">O-</option>
+                  <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Student Photograph <span class="req">*</span></label>
+                <input type="file" id="f_photo" accept="image/*" required onchange="handlePhotoInput(this)" />
+              </div>
+            </div>
+          </div>
+
+          <div class="step-panel" data-s="2">
+            <div class="grid-2">
+              <div class="field"><label>Father's Name <span class="req">*</span></label><input type="text" id="f_fatherName" required /></div>
+              <div class="field"><label>Mother's Name <span class="req">*</span></label><input type="text" id="f_motherName" required /></div>
+              <div class="field"><label>Guardian's Name (if any)</label><input type="text" id="f_guardianName" /></div>
+              <div class="field"><label>Father's/Guardian's Mobile No. <span class="req">*</span></label><input type="tel" id="f_fatherMobile" pattern="[0-9]{10}" maxlength="10" required /></div>
+              <div class="field"><label>Mother's Mobile No. <span class="req">*</span></label><input type="tel" id="f_motherMobile" pattern="[0-9]{10}" maxlength="10" required /></div>
+              <div class="field"><label>WhatsApp Number <span class="req">*</span></label><input type="tel" id="f_whatsapp" pattern="[0-9]{10}" maxlength="10" required /></div>
+              <div class="field span-2"><label>Residential Address <span class="req">*</span></label><textarea id="f_address" rows="2" required></textarea></div>
+            </div>
+          </div>
+
+          <div class="step-panel" data-s="3">
+            <div class="grid-2">
+              <div class="field"><label>Emergency Contact Person <span class="req">*</span></label><input type="text" id="f_emergencyPerson" required /></div>
+              <div class="field"><label>Emergency Contact Number <span class="req">*</span></label><input type="tel" id="f_emergencyNumber" pattern="[0-9]{10}" maxlength="10" required /></div>
+              <div class="field"><label>Medical Condition (if any)</label><input type="text" id="f_medicalCondition" placeholder="None" /></div>
+              <div class="field"><label>Allergy Details (if any)</label><input type="text" id="f_allergyDetails" placeholder="None" /></div>
+              <div class="field"><label>Regular Medication (if any)</label><input type="text" id="f_regularMedication" placeholder="None" /></div>
+              <div class="field"><label>Special Travel Instructions (if any)</label><input type="text" id="f_specialInstructions" placeholder="None" /></div>
+            </div>
+          </div>
+
+          <div class="step-panel" data-s="4">
+            <div class="grid-2">
+              <div class="field">
+                <label>Identity Proof Type <span class="req">*</span></label>
+                <select id="f_idProofType" required>
+                  <option value="">-- Select --</option>
+                  <option value="Aadhaar Card">Aadhaar Card</option>
+                  <option value="School ID Card">School ID Card</option>
+                  <option value="Passport">Passport</option>
+                  <option value="Birth Certificate">Birth Certificate</option>
+                </select>
+              </div>
+              <div class="field"><label>Identity Proof Number <span class="req">*</span></label><input type="text" id="f_idProofNumber" required /></div>
+              <div class="field span-2">
+                <label>Identity Proof Copy (Image / PDF) <span class="req">*</span></label>
+                <input type="file" id="f_idProof" accept="image/*,.pdf" required onchange="handleIdInput(this)" />
+              </div>
+            </div>
+          </div>
+
+          <div class="step-panel" data-s="5">
+            <div class="consent-box">
+              मैं अभिभावक अपने बच्चे को <strong>4–5 December 2026</strong> के <strong>Nepal International Educational Tour</strong> में भेजने की सहमति देता/देती हूँ।
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Parent / Guardian Name <span class="req">*</span></label><input type="text" id="f_consentName" required /></div>
+              <div class="field"><label>Consent Date <span class="req">*</span></label><input type="date" id="f_consentDate" required /></div>
+              <div class="field span-2">
+                <label>Signature Pad</label>
+                <canvas id="sigPad" class="sig"></canvas>
+                <div style="margin-top:6px;"><button type="button" class="btn btn-light btn-sm" onclick="clearPad()">Clear Pad</button></div>
+              </div>
+              <div class="field span-2">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                  <input type="checkbox" id="f_consentCheck" required style="width:18px; height:18px;" />
+                  <span>मैं उपरोक्त घोषणा से सहमत हूँ। <span class="req">*</span></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-panel" data-s="6">
+            <div class="grid-2">
+              <div class="field"><label>Fee (₹)</label><input type="number" id="f_feePaid" value="2499" readonly style="background:#f1f5f9; font-weight:800;" /></div>
+              <div class="field">
+                <label>Payment Mode <span class="req">*</span></label>
+                <select id="f_paymentMode" required>
+                  <option value="Online (Razorpay)">Online (Razorpay)</option>
+                  <option value="Cash (School Counter)">Cash (School Counter)</option>
+                </select>
+              </div>
+              <div class="field span-2">
+                <label>Payment Reference / Receipt No. <span class="req">*</span></label>
+                <input type="text" id="f_paymentRef" required placeholder="e.g. pay_12345 या CASH-PENDING" />
+              </div>
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <button type="button" class="btn btn-light" id="prevBtn" onclick="moveStep(-1)" disabled>← Previous</button>
+            <div>
+              <button type="button" class="btn btn-navy" id="nextBtn" onclick="moveStep(1)">Next →</button>
+              <button type="submit" class="btn btn-green" id="subBtn" style="display:none;">Save to Database Server</button>
+            </div>
+          </div>
+        </form>
+        <div id="resultSlip"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SEARCH & TRAVEL PASS VIEW ==================== -->
+    <section id="view-track" class="view">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Search Student & Download Acknowledgement / Travel Pass</div>
+        </div>
+        <div id="trackAlert" class="alert"></div>
+        <div class="grid-2" style="align-items:end;">
+          <div class="field">
+            <label>Registration ID (S.No.), SL. No. या Student Name</label>
+            <input type="text" id="t_id" placeholder="e.g. DPS-NEPAL-2026-0001 या 1 या Aarav" />
+          </div>
+          <div class="field">
+            <label>Registered Mobile Number</label>
+            <input type="tel" id="t_mob" placeholder="10-digit mobile number" />
+          </div>
+          <div class="field">
+            <button class="btn btn-navy" onclick="runTrack()">🔍 Search & Load Travel Pass</button>
+          </div>
+        </div>
+        <div id="trackOut"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ADMIN PANEL ==================== -->
+    <section id="view-admin" class="view">
+      <div class="card" id="admLoginCard" style="max-width:460px; margin:0 auto;">
+        <div class="card-head">
+          <div class="card-title">Authorized Admin Login</div>
+        </div>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+          Database Server प्रबंधन, Payment Verification, Edit एवं Delete के लिए अपना Admin User ID और Password दर्ज करें।
+        </p>
+        <div id="admLoginAlert" class="alert"></div>
+        <form onsubmit="loginAdmin(event)" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="field">
+            <label>Admin User ID</label>
+            <input type="text" id="admUserId" required placeholder="Enter User ID" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label>Admin Password</label>
+            <input type="password" id="admPassword" required placeholder="Enter Password" />
+          </div>
+          <button type="submit" class="btn btn-navy">Authenticate & Open Dashboard</button>
+        </form>
+      </div>
+
+      <div id="admPanel" style="display:none;">
+        <div class="admin-stats">
+          <div class="kpi">
+            <div class="kpi-label">Total Students</div>
+            <div class="kpi-val" id="admTotalVal">0</div>
+          </div>
+          <div class="kpi green">
+            <div class="kpi-label">Verified Fee (₹)</div>
+            <div class="kpi-val" id="admVerifiedVal">₹0</div>
+          </div>
+          <div class="kpi gold">
+            <div class="kpi-label">Pending Payment</div>
+            <div class="kpi-val" id="admPendingVal">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Available Seats</div>
+            <div class="kpi-val" id="admAvailVal">100</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Database Server Records (Edit, Verify Payment & Delete)</div>
+            <div class="btn-row">
+              <button class="btn btn-light btn-sm" onclick="syncFromDatabase(false, 'Database सिंक हो रहा है...', 'नवीनतम रिकॉर्ड लोड किए जा रहे हैं')">↻ Sync Database</button>
+              <button class="btn btn-green btn-sm" onclick="downloadCSV()">⬇ Export CSV</button>
+              <button class="btn btn-danger btn-sm" onclick="logoutAdmin()">Logout</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:14px;">
+            <input type="text" id="admSearch" placeholder="Search Name, S.No., Class or Mobile..." oninput="drawAdminTable()" />
+            <select id="admFilterClass" onchange="drawAdminTable()">
+              <option value="">All Classes (VII–X)</option>
+              <option value="VII">Class VII</option>
+              <option value="VIII">Class VIII</option>
+              <option value="IX">Class IX</option>
+              <option value="X">Class X</option>
+            </select>
+          </div>
+
+          <div class="table-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>SL. No.</th>
+                  <th>Reg ID (S.No.)</th>
+                  <th>Student Name</th>
+                  <th>Class / Sec / Roll</th>
+                  <th>Mobile</th>
+                  <th>Payment Status</th>
+                  <th>Fee (₹)</th>
+                  <th>Vault Files</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== EDIT MODAL ==================== -->
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="card-head">
+        <div class="card-title">Edit Record & Verify Payment (SL. No.: <span id="editSlBadge"></span>)</div>
+        <button class="btn btn-light btn-sm" onclick="closeEditModal()">✕</button>
+      </div>
+      <form id="editForm" onsubmit="saveEditModal(event)">
+        <input type="hidden" id="edit_slNo" />
+        <div class="grid-2">
+          <div class="field"><label>Student Full Name</label><input type="text" id="edit_studentName" required /></div>
+          <div class="field">
+            <label>Class</label>
+            <select id="edit_class" required>
+              <option value="VII">VII</option>
+              <option value="VIII">VIII</option>
+              <option value="IX">IX</option>
+              <option value="X">X</option>
+            </select>
+          </div>
+          <div class="field"><label>Section</label><input type="text" id="edit_section" required /></div>
+          <div class="field"><label>Roll No.</label><input type="text" id="edit_rollNo" required /></div>
+          <div class="field"><label>Father's Name</label><input type="text" id="edit_fatherName" required /></div>
+          <div class="field"><label>WhatsApp / Mobile</label><input type="tel" id="edit_whatsapp" required /></div>
+          <div class="field">
+            <label>Payment Mode</label>
+            <select id="edit_paymentMode">
+              <option value="Online (Razorpay)">Online (Razorpay)</option>
+              <option value="Cash (Verified)">Cash (Verified)</option>
+              <option value="Cash (School Counter)">Cash (School Counter)</option>
+            </select>
+          </div>
+          <div class="field"><label>Payment Reference / Receipt No.</label><input type="text" id="edit_paymentRef" required /></div>
+          <div class="field"><label>Fee Paid (₹)</label><input type="number" id="edit_feePaid" required /></div>
+          <div class="field">
+            <label>Parent Consent</label>
+            <select id="edit_parentConsent">
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+        </div>
+        <div class="step-actions">
+          <button type="button" class="btn btn-light" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn btn-green">Update Database Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DELETE MODAL ==================== -->
+  <div id="deleteModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="card-head">
+        <div class="card-title" style="color:var(--danger);">Confirm Delete Record</div>
+        <button class="btn btn-light btn-sm" onclick="closeDeleteModal()">✕</button>
+      </div>
+      <p style="font-size:0.9rem; margin-bottom:16px;">
+        क्या आप वाकई <strong>SL. No. <span id="delSlText"></span></strong> (<strong id="delNameText"></strong>) को Database Server से स्थायी रूप से हटाना चाहते हैं? इसके बाद शेष <code>SL. No.</code> अपने आप पुनः क्रमबद्ध हो जाएंगे।
+      </p>
+      <input type="hidden" id="del_slNo" />
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-light" onclick="closeDeleteModal()">Cancel</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDeleteRecord()">Yes, Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>Sr. Sec. Delhi Public School, Saharsa</strong> • Main Road, N.H.-107, Patuaha, Saharsa – 852202
+      </div>
+      <div>
+        This Site is Managed by <a href="https://www.techbaricade.com" target="_blank" rel="noopener">TECH BARICADE (www.techbaricade.com)</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const DATABASE_SERVER_URL = "https://script.google.com/macros/s/AKfycbx-3kyGfrrPFnBAxm-QUPRPGknXEI6XHZsWvGnuE8KAB2veKxjAwoMPzfFCRca_3w2w/exec";
+    const MAX_SEATS = 100;
+
+    // Simple Admin Credentials
+    const ADMIN_USER_ID = "1";
+    const ADMIN_PASSWORD = "1";
+
+    const DESTINATIONS = [
+      {
+        n: 1,
+        hi: "नमस्ते झरना",
+        en: "Namaste Jharna",
+        dHi: "पहाड़ी मार्ग पर स्थित सुंदर प्राकृतिक झरना।",
+        dEn: "Scenic waterfall surrounded by lush hills along the tour route.",
+        img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Namaste_Jharna.jpg/960px-Namaste_Jharna.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail"
+      },
+      {
+        n: 2,
+        hi: "शिव जट्टा झरना",
+        en: "Shiv Jatta Waterfall",
+        dHi: "शांत झरना और धार्मिक महत्व का स्थल।",
+        dEn: "Peaceful cascading waterfall connected with local spiritual heritage.",
+        img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Namaste_Jharna.jpg/960px-Namaste_Jharna.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail"
+      },
+      {
+        n: 3,
+        hi: "ब्रिटिश गोरखा मेमोरियल पार्क",
+        en: "British Gurkha Memorial Park",
+        dHi: "गोरखा इतिहास व शौर्य को समर्पित पार्क।",
+        dEn: "Memorial park celebrating the courage and history of Gurkha soldiers.",
+        img: "https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcTpJTEePxtzRo7zfWYfpGPlUOu4XwXshzmN16smOCDSJr7OMlmbZWr3tTCayBtHpp3Vp7uR4E2BMDsBt_0"
+      },
+      {
+        n: 4,
+        hi: "धरान",
+        en: "Dharan",
+        dHi: "पूर्व नेपाल का प्रमुख शहर व शैक्षिक केंद्र।",
+        dEn: "Vibrant foothill city in eastern Nepal known for culture and education.",
+        img: "https://assets-cdn.kathmandupost.com/uploads/source/news/2019/miscellaneous/shutterstock_1170328435.jpg"
+      },
+      {
+        n: 5,
+        hi: "बुद्ध सुब्बा मंदिर",
+        en: "Budha Subba Temple",
+        dHi: "धरान का प्रसिद्ध ऐतिहासिक मंदिर।",
+        dEn: "Renowned temple in Dharan rich in historical and cultural lore.",
+        img: "https://upload.wikimedia.org/wikipedia/commons/8/80/Budhasubba.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+      },
+      {
+        n: 6,
+        hi: "कोसी बराज",
+        en: "Koshi Barrage",
+        dHi: "कोसी नदी पर निर्मित विशाल बराज।",
+        dEn: "Major barrage across the Koshi river near the Indo-Nepal border.",
+        img: "https://upload.wikimedia.org/wikipedia/commons/1/16/Koshi_Barrage_Original.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+      },
+      {
+        n: 7,
+        hi: "धरान क्लॉक टॉवर",
+        en: "Dharan Clock Tower",
+        dHi: "धरान का प्रमुख घंटाघर लैंडमार्क।",
+        dEn: "Iconic clock tower landmark in central Dharan.",
+        img: "https://upload.wikimedia.org/wikipedia/commons/2/23/Dharan_Clock_tower.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+      },
+      {
+        n: 8,
+        hi: "भेडेटार",
+        en: "Bhedetar",
+        dHi: "रमणीय हिल स्टेशन और व्यू पॉइंट।",
+        dEn: "Cool hill station and viewpoint with sweeping Himalayan panoramas.",
+        img: "https://upload.wikimedia.org/wikipedia/commons/1/13/Vedetar_2019_web_small.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+      }
+    ];
+
+    let records = [];
+    let step = 1;
+    let useEn = false;
+    let photoB64 = "", photoName = "";
+    let idB64 = "", idName = "";
+    let admAuthed = false;
+    let clientIP = "Unavailable";
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("f_consentDate").value = new Date().toISOString().split("T")[0];
+      renderDests();
+      setupPad();
+      detectClientIP();
+      syncFromDatabase(true);
+    });
+
+    async function detectClientIP() {
+      try {
+        const res = await fetch("https://api.ipify.org?format=json");
+        const data = await res.json();
+        clientIP = data.ip || "Detected";
+      } catch {
+        clientIP = "Local / Protected";
+      }
+      document.getElementById("clientIpDisplay").textContent = clientIP;
+    }
+
+    function mask(show, msg = "कृपया प्रतीक्षा करें...", subMsg = "Database Server से संपर्क किया जा रहा है") {
+      document.getElementById("loadingText").textContent = msg;
+      document.getElementById("loadingSubText").textContent = subMsg;
+      document.getElementById("loadingMask").classList.toggle("show", show);
+    }
+
+    function goView(v) {
+      document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + v).classList.add("active");
+      document.querySelector(`.nav-btn[data-view="${v}"]`).classList.add("active");
+    }
+
+    function toggleDestLang() {
+      useEn = !useEn;
+      document.getElementById("langBtn").textContent = useEn ? "हिंदी नाम" : "English Names";
+      renderDests();
+    }
+
+    function renderDests() {
+      document.getElementById("destList").innerHTML = DESTINATIONS.map(x => `
+        <div class="dest-card">
+          <img
+            src="${x.img}"
+            alt="${x.en}"
+            class="dest-photo"
+            onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/1/13/Vedetar_2019_web_small.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original'"
+          />
+          <div class="dest-body">
+            <span class="dest-tag">SPOT ${x.n}</span>
+            <h4>${useEn ? x.en : x.hi}</h4>
+            <p>${useEn ? x.dEn : x.dHi}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function showMsg(id, type, html) {
+      const el = document.getElementById(id);
+      el.className = `alert alert-${type} show`; el.innerHTML = html; }  function clearMsg(id) { const el = document.getElementById(id); el.className = "alert"; el.innerHTML = ""; }  function compressImageToBase64(file, maxWidth = 800, quality = 0.78) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = e => { const img = new Image(); img.onload = () => { const scale = Math.min(1, maxWidth / img.width); const canvas = document.createElement("canvas"); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale); const ctx = canvas.getContext("2d"); ctx.drawImage(img, 0, 0, canvas.width, canvas.height); resolve(canvas.toDataURL("image/jpeg", quality)); }; img.onerror = reject; img.src = e.target.result; }; reader.onerror = reject; reader.readAsDataURL(file); }); }  async function handlePhotoInput(input) { const f = input.files[0]; if (!f) { photoB64 = ""; photoName = ""; return; } try { mask(true, "फ़ोटो प्रोसेस हो रही है...", "छवि का आकार अनुकूलित किया जा रहा है"); photoB64 = await compressImageToBase64(f); photoName = f.name.replace(/\.[^/.]+$/, "") + ".jpg"; } catch { alert("फोटो प्रोसेस नहीं हो सकी।"); input.value = ""; } finally { mask(false); } }  function handleIdInput(input) { const f = input.files[0]; if (!f) { idB64 = ""; idName = ""; return; } if (f.size > 2.5 * 1024 * 1024) { alert("कृपया ID Proof फ़ाइल 2.5 MB से छोटी चुनें।"); input.value = ""; return; } mask(true, "दस्तावेज़ लोड हो रहा है...", "पहचान पत्र तैयार किया जा रहा है"); const r = new FileReader(); r.onload = () => { idB64 = r.result; idName = f.name; mask(false); }; r.onerror = () => { mask(false); alert("फ़ाइल पढ़ने में त्रुटि हुई।"); }; r.readAsDataURL(f); }  function setupPad() { const c = document.getElementById("sigPad"); const ctx = c.getContext("2d"); let down = false; const resize = () => { const rect = c.getBoundingClientRect(); if (rect.width > 0) { c.width = rect.width; c.height = rect.height; ctx.lineWidth = 2; ctx.strokeStyle = "#091e3a"; } }; resize(); window.addEventListener("resize", resize); const pt = e => { const rect = c.getBoundingClientRect(); const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left; const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top; return { x, y }; }; c.addEventListener("mousedown", e => { down = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }); c.addEventListener("mousemove", e => { if (!down) return; const p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }); window.addEventListener("mouseup", () => down = false); c.addEventListener("touchstart", e => { e.preventDefault(); down = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false }); c.addEventListener("touchmove", e => { e.preventDefault(); if (!down) return; const p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false }); window.addEventListener("touchend", () => down = false); }  function clearPad() { const c = document.getElementById("sigPad"); c.getContext("2d").clearRect(0, 0, c.width, c.height); }  function moveStep(d) { clearMsg("formAlert"); if (d > 0) { const panel = document.querySelector(`.step-panel[data-s="${step}"]`);
+        for (const el of panel.querySelectorAll("input[required], select[required], textarea[required]")) {
+          if (el.type === "checkbox" && !el.checked) {
+            showMsg("formAlert", "err", "कृपया सहमति (Consent) बॉक्स टिक करें।");
+            return;
+          }
+          if (el.type !== "checkbox" && !el.value.trim()) {
+            showMsg("formAlert", "err", "कृपया सभी अनिवार्य (*) फ़ील्ड भरें।");
+            el.focus();
+            return;
+          }
+        }
+      }
+      step = Math.min(6, Math.max(1, step + d));
+      document.querySelectorAll(".step-panel").forEach(p => p.classList.toggle("active", +p.dataset.s === step));
+      document.querySelectorAll(".step-chip").forEach(ch => {
+        const s = +ch.dataset.s;
+        ch.classList.remove("active", "done");
+        if (s === step) ch.classList.add("active");
+        else if (s < step) ch.classList.add("done");
+      });
+      document.getElementById("prevBtn").disabled = step === 1;
+      document.getElementById("nextBtn").style.display = step === 6 ? "none" : "inline-flex";
+      document.getElementById("subBtn").style.display = step === 6 ? "inline-flex" : "none";
+    }
+
+    async function requestDatabaseServer(method, payloadObj = null) {
+      const opts = method === "POST"
+        ? { method: "POST", body: JSON.stringify(payloadObj) }
+        : { method: "GET" };
+      const url = method === "GET" ? `${DATABASE_SERVER_URL}?t=${Date.now()}` : DATABASE_SERVER_URL;
+      const res = await fetch(url, opts);
+      const rawText = await res.text();
+      try {
+        return JSON.parse(rawText);
+      } catch {
+        throw new Error("Database Server से अमान्य प्रतिक्रिया प्राप्त हुई।");
+      }
+    }
+
+    function updateAdminMetrics() {
+      const total = records.length;
+      const avail = Math.max(0, MAX_SEATS - total);
+      let verifiedSum = 0;
+      let pendingCount = 0;
+
+      records.forEach(r => {
+        const ref = String(r["Payment Reference / Receipt No."] || "").toUpperCase();
+        const fee = parseFloat(r["Fee Paid (₹)"]) || 0;
+        if (ref && !ref.includes("PENDING")) {
+          verifiedSum += fee;
+        } else {
+          pendingCount++;
+        }
+      });
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText("kpiAvail", avail);
+      setText("kpiReg", total);
+      setText("regAvail", avail);
+      setText("admTotalVal", total);
+      setText("admVerifiedVal", `₹${verifiedSum.toLocaleString("en-IN")}`); setText("admPendingVal", pendingCount); setText("admAvailVal", avail); }  async function syncFromDatabase(silent, titleMsg = "Database Server सिंक हो रहा है...", subMsg = "नवीनतम डेटा प्राप्त किया जा रहा है") { try { if (!silent) mask(true, titleMsg, subMsg); const data = await requestDatabaseServer("GET"); if (data.status === "success") { records = data.records \vert{}\vert{} []; updateAdminMetrics(); if (admAuthed) drawAdminTable(); } } catch (e) { if (!silent) alert(e.message); } finally { if (!silent) mask(false); } }  async function handleRegisterSubmit(ev) { ev.preventDefault(); clearMsg("formAlert"); const localPhotoPreview = photoB64; const localDocPreview = idB64;  const payload = { studentName: f_studentName.value.trim(), class: f_class.value, section: f_section.value.trim(), rollNo: f_rollNo.value.trim(), dob: f_dob.value, gender: f_gender.value, bloodGroup: f_bloodGroup.value, fatherName: f_fatherName.value.trim(), motherName: f_motherName.value.trim(), guardianName: f_guardianName.value.trim() \vert{}\vert{} "N/A", fatherMobile: f_fatherMobile.value.trim(), motherMobile: f_motherMobile.value.trim(), whatsapp: f_whatsapp.value.trim(), address: f_address.value.trim(), emergencyPerson: f_emergencyPerson.value.trim(), emergencyNumber: f_emergencyNumber.value.trim(), medicalCondition: f_medicalCondition.value.trim() \vert{}\vert{} "None", allergyDetails: f_allergyDetails.value.trim() \vert{}\vert{} "None", regularMedication: f_regularMedication.value.trim() \vert{}\vert{} "None", idProofType: f_idProofType.value, idProofNumber: f_idProofNumber.value.trim(), idProofAttached: idB64 ? "Yes" : "No", specialInstructions: `${f_specialInstructions.value.trim() || "None"} [IP: ${clientIP}]`, paymentMode: f_paymentMode.value, paymentRef: f_paymentRef.value.trim(), feePaid: 2499, parentConsent: f_consentCheck.checked ? "Yes" : "No", studentPhotoBase64: photoB64, studentPhotoName: photoName, idProofBase64: idB64, idProofName: idName };  try { mask(true, "फ़ॉर्म सबमिट हो रहा है...", "विद्यार्थी डेटा, फ़ोटो और दस्तावेज़ Database Server पर सहेजे जा रहे हैं"); const out = await requestDatabaseServer("POST", payload); if (out.status === "success") { showMsg("formAlert", "ok", `पंजीकरण सफल! SL. No.: <strong>${out.slNo}</strong> | Registration ID: <strong>${out.sNo}</strong>`); renderTravelPass(document.getElementById("resultSlip"), { "SL. No.": out.slNo, "S.No.": out.sNo, "Student Full Name": payload.studentName, "Class": payload.class, "Section": payload.section, "Roll No.": payload.rollNo, "Blood Group": payload.bloodGroup, "Father's Name": payload.fatherName, "WhatsApp Number": payload.whatsapp, "Emergency Contact Number": payload.emergencyNumber, "Identity Proof Type": payload.idProofType, "Identity Proof Number": payload.idProofNumber, "Payment Mode": payload.paymentMode, "Payment Reference / Receipt No.": payload.paymentRef, "Fee Paid (₹)": payload.feePaid, "Parent/Guardian Consent (Yes/No)": payload.parentConsent, "Student Photo Link": out.photoUrl \vert{}\vert{} localPhotoPreview, "Identity Proof File Link": out.idProofUrl \vert{}\vert{} localDocPreview }, localPhotoPreview, localDocPreview);  regForm.reset(); photoB64 = ""; idB64 = ""; clearPad(); step = 1; moveStep(0); await syncFromDatabase(true); } else { showMsg("formAlert", "err", out.message \vert{}\vert{} "पंजीकरण पूरा नहीं हो सका।"); } } catch (err) { showMsg("formAlert", "err", err.message \vert{}\vert{} "Database Server त्रुटि।"); } finally { mask(false); } }  function toDisplayImgUrl(url) { if (!url) return ""; if (url.startsWith("data:image")) return url; const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/); if (m && m[1]) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w400`;
+      return url;
+    }
+
+    function printOnlyThisPass(btnEl) {
+      document.querySelectorAll(".printable-pass-target").forEach(el => el.classList.remove("printable-pass-target"));
+      const passCard = btnEl.closest(".pass-sheet");
+      if (passCard) {
+        passCard.classList.add("printable-pass-target");
+      }
+      window.print();
+    }
+
+    function renderTravelPass(container, rec, fallbackPhoto = "", fallbackDoc = "") {
+      const sNo = rec["S.No."] || "-";
+      const ref = String(rec["Payment Reference / Receipt No."] || "").toUpperCase();
+      const isVerified = ref && !ref.includes("PENDING");
+      const photoSrc = toDisplayImgUrl(rec["Student Photo Link"]) || fallbackPhoto || "https://www.dpssaharsa.com/assets/dps-saharsa-logo.png";
+      const docUrl = rec["Identity Proof File Link"] || fallbackDoc || "";
+      const docImgSrc = toDisplayImgUrl(docUrl);
+      const isDocImg = docImgSrc.startsWith("data:image") || /\.(jpg|jpeg|png|webp)$/i.test(docUrl) || docImgSrc.includes("thumbnail?id=");
+      const qrElemId = "qr_" + Math.random().toString(36).slice(2, 9);
+
+      container.innerHTML = `
+        <div class="pass-sheet">
+          <div class="pass-header">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img src="https://www.dpssaharsa.com/assets/dps-saharsa-logo.png" alt="Logo" style="width:48px; height:48px; background:#fff; border-radius:10px; padding:2px;" onerror="this.style.display='none'" />
+              <div>
+                <div style="font-weight:800; font-size:1.08rem; letter-spacing:0.2px;">SR. SEC. DELHI PUBLIC SCHOOL, SAHARSA</div>
+                <div style="font-size:0.78rem; color:#fde047; font-weight:700;">OFFICIAL ACKNOWLEDGEMENT & INTERNATIONAL TRAVEL PASS • NEPAL (4–5 DEC 2026)</div>
+              </div>
+            </div>
+            <span class="${isVerified ? "badge-paid" : "badge-pend"}">
+              ${isVerified ? "✔ FEE VERIFIED" : "⏳ PAYMENT PENDING"}
+            </span>
+          </div>
+
+          <div class="pass-sub-strip">
+            <span>School No.: 65321 | CBSE Aff.: 330325</span>
+            <span>SL. No.: <strong>${rec["SL. No."] || "-"}</strong> | Reg ID: <strong>${sNo}</strong></span>
+            <span>Client IP: <strong>${clientIP}</strong></span>
+          </div>
+
+          <div class="pass-main">
+            <div class="pass-portrait">
+              <img src="${photoSrc}" alt="Student Photo" onerror="this.src='https://www.dpssaharsa.com/assets/dps-saharsa-logo.png'" />
+              <div style="font-size:0.72rem; font-weight:800; color:var(--navy); margin-top:7px;">STUDENT PHOTOGRAPH</div>
+              <div style="font-size:0.72rem; color:var(--muted);">Consent: <strong>${rec["Parent/Guardian Consent (Yes/No)"] || "Yes"}</strong></div>
+            </div>
+
+            <div class="pass-meta-grid">
+              <div class="pass-meta-item"><span>Student Full Name</span><strong>${rec["Student Full Name"] || "-"}</strong></div>
+              <div class="pass-meta-item"><span>Class / Section / Roll</span><strong>${rec["Class"] || "-"} / ${rec["Section"] \vert{}\vert{} "-"} / #${rec["Roll No."] || "-"}</strong></div>
+              <div class="pass-meta-item"><span>Father's Name</span><strong>${rec["Father's Name"] || "-"}</strong></div>
+              <div class="pass-meta-item"><span>Blood Group</span><strong>${rec["Blood Group"] || "-"}</strong></div>
+              <div class="pass-meta-item"><span>WhatsApp / Mobile</span><strong>${rec["WhatsApp Number"] || rec["Father's/Guardian's Mobile No."] || "-"}</strong></div>
+              <div class="pass-meta-item"><span>Emergency Contact</span><strong>${rec["Emergency Contact Number"] || "-"}</strong></div>
+              <div class="pass-meta-item"><span>Identity Proof</span><strong>${rec["Identity Proof Type"] \vert{}\vert{} "-"} (${rec["Identity Proof Number"] || "-"})</strong></div>
+              <div class="pass-meta-item"><span>Payment & Fee</span><strong>${rec["Payment Mode"] || "-"} • ₹${rec["Fee Paid (₹)"] \vert{}\vert{} 0} (${rec["Payment Reference / Receipt No."] || "-"})</strong></div>
+            </div>
+
+            <div class="pass-qr-card">
+              <div id="${qrElemId}"></div>
+              <div style="font-size:0.7rem; font-weight:800; color:var(--navy); text-align:center;">SCAN VERIFICATION QR<br/>${sNo}</div>
+            </div>
+          </div>
+
+          <div class="pass-doc-footer">
+            <div class="doc-preview-box">
+              ${isDocImg ? `<img src="${docImgSrc}" alt="Identity Document" onerror="this.style.display='none'" />` : ""}
+              <div>
+                <div style="font-weight:800; color:var(--navy);">Identity Document Attachment (${rec["Identity Proof Type"] || "ID"})</div>
+                ${docUrl && docUrl.startsWith("http")
+                  ? `<a href="${docUrl}" target="_blank" style="color:var(--green); font-weight:700;">Open Document in Server Vault ↗</a>`
+                  : `<span style="color:var(--muted);">Attached & Verified in Database</span>`}
+              </div>
+            </div>
+
+            <div class="no-print-pass" style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-navy btn-sm" onclick="printOnlyThisPass(this)">🖨 Print / Download Pass Only</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const qrBox = document.getElementById(qrElemId);
+      if (qrBox && typeof QRCode !== "undefined") {
+        new QRCode(qrBox, {
+          text: `DPS-SAHARSA|ID:${sNo}\vert{}SL:${rec["SL. No."]}|NAME:${rec["Student Full Name"]}\vert{}CLASS:${rec["Class"]}-${rec["Section"]}\vert{}FEE:${rec["Fee Paid (₹)"]}`,
+          width: 114,
+          height: 114,
+          colorDark: "#091e3a",
+          colorLight: "#ffffff"
+        });
+      }
+    }
+
+    async function runTrack() {
+      clearMsg("trackAlert");
+      const qId = t_id.value.trim().toLowerCase();
+      const qMob = t_mob.value.trim();
+
+      if (!qId && !qMob) {
+        showMsg("trackAlert", "err", "कृपया Registration ID, SL. No., Student Name या Mobile Number दर्ज करें।");
+        return;
+      }
+
+      await syncFromDatabase(false, "विद्यार्थी खोजा जा रहा है...", "Database Server में रिकॉर्ड और Travel Pass तैयार किया जा रहा है");
+
+      const found = records.find(r => {
+        const matchText = qId && (
+          String(r["S.No."] || "").toLowerCase() === qId ||
+          String(r["SL. No."] || "").toLowerCase() === qId ||
+          String(r["Student Full Name"] || "").toLowerCase().includes(qId)
+        );
+        const matchMob = qMob && (
+          String(r["WhatsApp Number"] || "").includes(qMob) ||
+          String(r["Father's/Guardian's Mobile No."] || "").includes(qMob) ||
+          String(r["Mother's Mobile No."] || "").includes(qMob)
+        );
+        if (qId && qMob) return matchText && matchMob;
+        return matchText || matchMob;
+      });
+
+      if (!found) {
+        showMsg("trackAlert", "err", "Database Server में इस विवरण का कोई विद्यार्थी रिकॉर्ड नहीं मिला।");
+        trackOut.innerHTML = "";
+        return;
+      }
+
+      showMsg("trackAlert", "ok", `Travel Pass तैयार है: <strong>${found["Student Full Name"]}</strong> (${found["S.No."]})`); renderTravelPass(trackOut, found); }  // ==================== SIMPLE ADMIN AUTH (USER ID: 1, PASSWORD: 1) ==================== async function loginAdmin(ev) { ev.preventDefault(); clearMsg("admLoginAlert"); const uidInput = document.getElementById("admUserId").value.trim(); const pwdInput = document.getElementById("admPassword").value.trim();  if (uidInput !== ADMIN_USER_ID \vert{}\vert{} pwdInput !== ADMIN_PASSWORD) { showMsg("admLoginAlert", "err", "अमान्य Admin User ID या Password!"); return; }  admAuthed = true; document.getElementById("admLoginCard").style.display = "none"; document.getElementById("admPanel").style.display = "block"; await syncFromDatabase(false, "Admin Dashboard खुल रहा है...", "Database Server से रिकॉर्ड लोड किए जा रहे हैं"); }  function logoutAdmin() { admAuthed = false; document.getElementById("admPanel").style.display = "none"; document.getElementById("admLoginCard").style.display = "block"; document.getElementById("admUserId").value = ""; document.getElementById("admPassword").value = ""; }  function drawAdminTable() { const q = (document.getElementById("admSearch")?.value \vert{}\vert{} "").trim().toLowerCase(); const cls = document.getElementById("admFilterClass")?.value \vert{}\vert{} "";  const list = records.filter(r => { if (cls && String(r["Class"] \vert{}\vert{} "").trim() !== cls) return false; if (q) { const hay = `${r["SL. No."]} ${r["S.No."]} ${r["Student Full Name"]} ${r["WhatsApp Number"]} ${r["Father's/Guardian's Mobile No."]}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      admTbody.innerHTML = list.map(r => {
+        const sl = r["SL. No."];
+        const ref = String(r["Payment Reference / Receipt No."] || "");
+        const isPaid = ref && !ref.toUpperCase().includes("PENDING");
+        const pUrl = r["Student Photo Link"] && String(r["Student Photo Link"]).startsWith("http")
+          ? `<a href="${r["Student Photo Link"]}" target="_blank">Photo</a>` : "-";
+        const dUrl = r["Identity Proof File Link"] && String(r["Identity Proof File Link"]).startsWith("http")
+          ? `<a href="${r["Identity Proof File Link"]}" target="_blank">ID Doc</a>` : "-";
+
+        return `
+          <tr>
+            <td><strong>${sl}</strong></td>
+            <td>${r["S.No."] || "-"}</td>
+            <td><strong>${r["Student Full Name"] || "-"}</strong></td>
+            <td>${r["Class"] || "-"} - ${r["Section"] \vert{}\vert{} "-"} (#${r["Roll No."] || "-"})</td>
+            <td>${r["WhatsApp Number"] || r["Father's/Guardian's Mobile No."] || "-"}</td>
+            <td>
+              <span class="${isPaid ? "badge-paid" : "badge-pend"}">${isPaid ? "VERIFIED" : "PENDING"}</span><br/>
+              <small style="color:var(--muted);">${r["Payment Mode"] \vert{}\vert{} "-"} (${ref || "-"})</small>
+            </td>
+            <td>₹${r["Fee Paid (₹)"] || 0}</td>
+            <td>${pUrl} \vert{}${dUrl}</td>
+            <td>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-navy btn-sm" onclick="openEditModal('${sl}')
