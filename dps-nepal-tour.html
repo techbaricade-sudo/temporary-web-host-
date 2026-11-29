@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
+<link rel="icon" type="image/png" href="https://www.dpssaharsa.com/assets/dps-saharsa-logo.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DPS Saharsa – International Educational Tour Portal (Nepal 2026)</title>
@@ -175,8 +176,8 @@
     .portrait-banner-card img {
       width: 100%;
       height: 100%;
-      min-height: 300px;
-      max-height: 460px;
+      min-height: 500px;
+      max-height: 900px;
       object-fit: cover;
       display: block;
     }
@@ -591,8 +592,8 @@
   <div id="loadingMask" class="loading-mask">
     <div class="loader-box">
       <div class="dual-ring"></div>
-      <div id="loadingText" style="font-weight:800; font-size:0.98rem;">कृपया प्रतीक्षा करें...</div>
-      <div id="loadingSubText" class="loader-sub">Database Server से संपर्क किया जा रहा है</div>
+      <div id="loadingText" style="font-weight:800; font-size:0.98rem;">Please Wait...</div>
+      <div id="loadingSubText" class="loader-sub">Connecting to Database Server</div>
       <div class="progress-track">
         <div class="progress-bar-anim"></div>
       </div>
@@ -659,7 +660,7 @@
 
         <div class="portrait-banner-card">
           <img
-            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNKyk7Qaz0OmHZdE5ANgILlVzcwryD5alQjO5rPQXo5bvDU25ZbrTjHr8&s=10"
+            src="https://surveyheartmedia.s3.ap-south-1.amazonaws.com/files/c5147741a29f92f14076a39cd375d4/690f4a08860f444952205611/sh_1795969341577.png"
             alt="Nepal Educational Tour Portrait Banner"
             onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/1/13/Vedetar_2019_web_small.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original'"
           />
@@ -830,7 +831,7 @@
               <div class="field">
                 <label>Payment Mode <span class="req">*</span></label>
                 <select id="f_paymentMode" required>
-                  <option value="Online (Razorpay)">Online (Razorpay)</option>
+                  <option value="Online (Razorpay)">Online UPI (Phonepe, Paytm...etc)</option>
                   <option value="Cash (School Counter)">Cash (School Counter)</option>
                 </select>
               </div>
@@ -991,7 +992,7 @@
           <div class="field">
             <label>Payment Mode</label>
             <select id="edit_paymentMode">
-              <option value="Online (Razorpay)">Online (Razorpay)</option>
+              <option value="Online (Razorpay)">Online (UPI)</option>
               <option value="Cash (Verified)">Cash (Verified)</option>
               <option value="Cash (School Counter)">Cash (School Counter)</option>
             </select>
@@ -1058,7 +1059,7 @@
         en: "Namaste Jharna",
         dHi: "पहाड़ी मार्ग पर स्थित सुंदर प्राकृतिक झरना।",
         dEn: "Scenic waterfall surrounded by lush hills along the tour route.",
-        img: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Namaste_Jharna.jpg/960px-Namaste_Jharna.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail"
+        img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSEQ1r2cNbFokmr011hcc6TVM9BHhEmjvQ0R9NAYxez_A&s=10"
       },
       {
         n: 2,
@@ -1220,11 +1221,11 @@
       const f = input.files[0];
       if (!f) { photoB64 = ""; photoName = ""; return; }
       try {
-        mask(true, "फ़ोटो प्रोसेस हो रही है...", "छवि का आकार अनुकूलित किया जा रहा है");
+        mask(true, "image Processing...", "Resizing the image");
         photoB64 = await compressImageToBase64(f);
         photoName = f.name.replace(/\.[^/.]+$/, "") + ".jpg";
       } catch {
-        alert("फोटो प्रोसेस नहीं हो सकी।");
+        alert("Image could not Processed");
         input.value = "";
       } finally {
         mask(false);
@@ -1344,7 +1345,7 @@
       setText("admAvailVal", avail);
     }
 
-    async function syncFromDatabase(silent, titleMsg = "Database Server सिंक हो रहा है...", subMsg = "नवीनतम डेटा प्राप्त किया जा रहा है") {
+    async function syncFromDatabase(silent, titleMsg = "Syncing Database Server ...", subMsg = "Fetching updated Data") {
       try {
         if (!silent) mask(true, titleMsg, subMsg);
         const data = await requestDatabaseServer("GET");
