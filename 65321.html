@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DPS Saharsa — A4 International Travel Pass Portal (Nepal 05–06 Dec 2026)</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- SheetJS (XLSX) for Real Excel Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- jsPDF + AutoTable for Real PDF List Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-subtle: #e2e8f0;
+      --brand-primary: #064e3b;
+      --brand-secondary: #047857;
+      --brand-accent: #d97706;
+      --brand-accent-light: #fef3c7;
+      --pass-bg: #ffffff;
+      --pass-header-grad: linear-gradient(135deg, #064e3b 0%, #065f46 55%, #047857 100%);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 24px 54px -14px rgba(6, 78, 59, 0.28);
+      --a4-scale: 1;
+    }
+
+    [data-theme="royal"] {
+      --brand-primary: #1e3a8a;
+      --brand-secondary: #1d4ed8;
+      --brand-accent: #ca8a04;
+      --brand-accent-light: #fef9c3;
+      --pass-header-grad: linear-gradient(135deg, #172554 0%, #1e3a8a 55%, #1d4ed8 100%);
+      --shadow-lg: 0 24px 54px -14px rgba(30, 58, 138, 0.28);
+    }
+
+    [data-theme="maroon"] {
+      --brand-primary: #7f1d1d;
+      --brand-secondary: #991b1b;
+      --brand-accent: #d97706;
+      --brand-accent-light: #fef3c7;
+      --pass-header-grad: linear-gradient(135deg, #450a0a 0%, #7f1d1d 55%, #991b1b 100%);
+      --shadow-lg: 0 24px 54px -14px rgba(127, 29, 29, 0.28);
+    }
+
+    [data-mode="dark"] {
+      --bg-page: #0b1120;
+      --bg-card: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: #334155;
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-bar img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 3px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .brand-bar-text h1 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--brand-primary);
+      letter-spacing: -0.01em;
+    }
+
+    [data-mode="dark"] .brand-bar-text h1 {
+      color: #f8fafc;
+    }
+
+    .brand-bar-text p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .sync-badge.syncing {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .sync-badge.error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Two-Interface Switcher */
+    .interface-tabs {
+      display: flex;
+      background: var(--bg-page);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--brand-primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .badge-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: inherit;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .tab-btn:not(.active) .badge-count {
+      background: var(--border-subtle);
+      color: var(--text-main);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 0 1px var(--border-subtle);
+      transition: transform 0.15s;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .icon-btn {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--brand-primary);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 20px auto;
+      padding: 0 16px 48px;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grid Layout for Register Interface */
+    .register-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .register-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      gap: 10px;
+    }
+
+    .card-header h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-pill {
+      background: var(--brand-accent-light);
+      color: #92400e;
+      font-size: 0.71rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(6, 78, 59, 0.15);
+    }
+
+    /* Upload Boxes */
+    .upload-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 11px;
+      background: var(--bg-page);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      position: relative;
+    }
+
+    [data-mode="dark"] .upload-box {
+      border-color: #475569;
+    }
+
+    .upload-box:hover {
+      border-color: var(--brand-primary);
+      transform: translateY(-1px);
+    }
+
+    .upload-box input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-thumb {
+      width: 54px;
+      height: 58px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #e2e8f0;
+      border: 1.5px solid var(--brand-primary);
+      flex-shrink: 0;
+    }
+
+    .upload-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .upload-info strong {
+      display: block;
+      font-size: 0.83rem;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .upload-info span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Action Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s, opacity 0.2s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand-primary);
+      color: #ffffff;
+      flex: 1;
+      box-shadow: 0 6px 16px rgba(6, 78, 59, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.94;
+    }
+
+    .btn-secondary {
+      background: var(--bg-page);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-accent {
+      background: var(--brand-accent);
+      color: #ffffff;
+    }
+
+    .btn-excel {
+      background: #15803d;
+      color: #ffffff;
+    }
+
+    .btn-pdf {
+      background: #b91c1c;
+      color: #ffffff;
+    }
+
+    /* Download / Export Student List Box */
+    .export-panel {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .export-panel-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--brand-primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    [data-mode="dark"] .export-panel-title {
+      color: #fde68a;
+    }
+
+    .export-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .export-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .export-btns .btn {
+      padding: 9px 12px;
+      font-size: 0.8rem;
+    }
+
+    /* Registered Students List */
+    .student-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .student-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-page);
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .student-item:hover {
+      border-color: var(--brand-primary);
+      transform: translateX(2px);
+    }
+
+    .student-item-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .student-avatar {
+      width: 46px;
+      height: 52px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1.5px solid var(--brand-primary);
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .student-meta {
+      min-width: 0;
+    }
+
+    .student-meta h4 {
+      font-size: 0.9rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .student-meta p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .student-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn.print-one {
+      background: var(--brand-primary);
+      color: #ffffff;
+      border-color: var(--brand-primary);
+    }
+
+    .mini-btn.danger {
+      color: #dc2626;
+    }
+
+    /* =========================================
+       INTERFACE 2: A4 PRINT PASS WORKSPACE
+       ========================================= */
+    .print-toolbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .print-filters-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .print-filters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .print-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .print-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .preview-info-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--brand-accent-light);
+      color: #78350f;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      border: 1px solid #fcd34d;
+    }
+
+    /* Responsive Auto-Fit Stage for A4 on Mobile & Small Screens */
+    .print-stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      overflow: hidden;
+      padding-bottom: 24px;
+    }
+
+    .a4-scale-wrapper {
+      width: calc(210mm * var(--a4-scale));
+      height: calc(297mm * var(--a4-scale));
+      position: relative;
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+
+    /* =========================================
+       OFFICIAL A4 SIZE TRAVEL PASS DESIGN
+       Exact A4 Dimensions: 210mm x 297mm
+       ========================================= */
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      background: var(--pass-bg);
+      color: #0f172a;
+      padding: 10mm;
+      box-shadow: var(--shadow-lg);
+      border-radius: 8px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: scale(var(--a4-scale));
+      transform-origin: top left;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .a4-border-frame {
+      width: 100%;
+      height: 100%;
+      border: 3.5px solid var(--brand-primary);
+      border-radius: 15px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.25);
+    }
+
+    /* Corner Gold Accents */
+    .a4-border-frame::before,
+    .a4-border-frame::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: var(--brand-accent);
+      border-style: solid;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .a4-border-frame::before {
+      top: 6px;
+      left: 6px;
+      border-width: 3px 0 0 3px;
+      border-top-left-radius: 6px;
+    }
+
+    .a4-border-frame::after {
+      bottom: 6px;
+      right: 6px;
+      border-width: 0 3px 3px 0;
+      border-bottom-right-radius: 6px;
+    }
+
+    .a4-inner-frame {
+      width: 100%;
+      height: 100%;
+      border: 1.5px solid var(--brand-accent);
+      border-radius: 11px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* Watermark Pattern */
+    .a4-inner-frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(var(--brand-primary) 0.95px, transparent 0.95px);
+      background-size: 22px 22px;
+      opacity: 0.045;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* A4 Pass Header */
+    .pass-header {
+      background: var(--pass-header-grad);
+      color: #ffffff;
+      padding: 18px 24px 16px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      border-bottom: 4px solid var(--brand-accent);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+    }
+
+    .school-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 12px;
+    }
+
+    .school-logo-wrap {
+      width: 82px;
+      height: 82px;
+      border-radius: 16px;
+      background: #ffffff;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      flex-shrink: 0;
+      border: 2.5px solid #fbbf24;
+    }
+
+    .school-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .school-title-block {
+      text-align: left;
+    }
+
+    .school-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.44rem;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: 0.025em;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .school-address {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-top: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Gold Event Banner */
+    .event-banner {
+      background: linear-gradient(90deg, #b45309, #f59e0b, #d97706, #f59e0b, #b45309);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 9px 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      border: 1.5px solid #fde68a;
+    }
+
+    .event-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .event-date {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #fef3c7;
+      margin-top: 2px;
+    }
+
+    /* A4 Pass Body */
+    .pass-body {
+      padding: 16px 26px 14px;
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Big Student Photograph */
+    .big-photo-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .big-photo-frame {
+      width: 186px;
+      height: 218px;
+      border-radius: 16px;
+      border: 4px solid var(--brand-primary);
+      padding: 4px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.18), 0 0 0 2px #fbbf24;
+      position: relative;
+    }
+
+    .big-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 11px;
+      display: block;
+      background: #f1f5f9;
+    }
+
+    .delegate-tag {
+      background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 5px 18px;
+      border-radius: 999px;
+      margin-top: -13px;
+      z-index: 2;
+      border: 2px solid #fbbf24;
+      text-transform: uppercase;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .student-display-name {
+      text-align: center;
+      font-size: 1.68rem;
+      font-weight: 800;
+      color: var(--brand-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 7px 0 8px;
+      line-height: 1.18;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Details Grid Box for A4 */
+    .details-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 1.5px solid #cbd5e1;
+      border-left: 5px solid var(--brand-primary);
+      border-radius: 14px;
+      padding: 10px 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 24px;
+      row-gap: 3px;
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 0.92rem;
+      gap: 10px;
+    }
+
+    .detail-row:nth-last-child(1),
+    .detail-row:nth-last-child(2) {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      color: #475569;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.76rem;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .detail-val {
+      color: #0f172a;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .blood-pill {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #ffffff;
+      padding: 3px 12px;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
+    }
+
+    .emergency-pill {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1.5px solid #fca5a5;
+      padding: 3px 10px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .id-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.96rem;
+      font-weight: 800;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      padding: 3px 9px;
+      border-radius: 6px;
+      color: #0f172a;
+    }
+
+    /* Bottom Verification Strip: QR + ID Attached */
+    .bottom-verify-grid {
+      display: grid;
+      grid-template-columns: 228px 1fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-top: 10px;
+    }
+
+    .qr-card,
+    .id-attached-card {
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 11px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .qr-box {
+      width: 180px;
+      height: 180px;
+      padding: 8px;
+      background: #ffffff;
+      border: 1.5px solid #0f172a;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: auto;
+    }
+
+    .qr-box img,
+    .qr-box canvas {
+      width: 162px !important;
+      height: 162px !important;
+      display: block;
+    }
+
+    .id-photo-box {
+      width: 100%;
+      height: 180px;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .id-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .verify-caption {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--brand-primary);
+      margin-top: 7px;
+      text-align: center;
+    }
+
+    /* Pass Footer */
+    .pass-footer {
+      background: linear-gradient(90deg, #f1f5f9, #e2e8f0, #f1f5f9);
+      border-top: 2px solid #cbd5e1;
+      padding: 11px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 0.8rem;
+      color: #475569;
+      font-weight: 700;
+      position: relative;
+      z-index: 1;
+    }
+
+    .sign-line {
+      text-align: center;
+      min-width: 215px;
+    }
+
+    .sign-line span {
+      display: block;
+      border-top: 1.5px solid #334155;
+      padding-top: 4px;
+      margin-top: 24px;
+      color: #0f172a;
+      font-weight: 800;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================
+       EXACT A4 PRINT MEDIA STYLES (1:1 TRUE SCALE)
+       ========================================= */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      html, body {
+        width: 210mm !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        overflow: visible !important;
+      }
+
+      .topbar,
+      #registerView,
+      .print-toolbar,
+      .preview-info-bar,
+      .toast {
+        display: none !important;
+      }
+
+      .container {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        width: 210mm !important;
+      }
+
+      #printView {
+        display: block !important;
+      }
+
+      .print-stage {
+        display: block !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        overflow: visible !important;
+      }
+
+      .a4-scale-wrapper {
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        position: relative !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .a4-scale-wrapper:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .a4-sheet {
+        position: relative !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 9mm !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body data-theme="emerald" data-mode="light">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="brand-bar">
+      <img
+        id="navLogo"
+        src="https://dpssaharsa.com/assets/dps-saharsa-logo.png"
+        alt="DPS Saharsa Logo"
+        onerror="this.src=window.FALLBACK_LOGO"
+      />
+      <div class="brand-bar-text">
+        <h1>SR. SEC. DELHI PUBLIC SCHOOL, SAHARSA</h1>
+        <p>
+          A4 International Travel Pass • Nepal (05–06 DEC 2026)
+          <span id="syncStatusBadge" class="sync-badge syncing">
+            <span class="sync-dot"></span>
+            <span id="syncStatusText">Connecting Sheet...</span>
+          </span>
+        </p>
+      </div>
+    </div>
+
+    <!-- TWO INTERFACES SWITCHER -->
+    <nav class="interface-tabs" aria-label="Portal Interfaces">
+      <button class="tab-btn active" id="tabRegister" onclick="switchInterface('register')">
+        <span>1. Register Student</span>
+        <span class="badge-count" id="studentCountBadge">0</span>
+      </button>
+      <button class="tab-btn" id="tabPrint" onclick="switchInterface('print')">
+        <span>2. Print Pass (A4)</span>
+      </button>
+    </nav>
+
+    <!-- THEME & CLOUD SYNC CONTROLS -->
+    <div class="toolbar-controls">
+      <button class="icon-btn" onclick="syncFromGoogleSheet()" title="Refresh from Google Sheet">🔄 Sync</button>
+      <button class="swatch-btn" style="background:#064e3b" title="DPS Emerald Theme" onclick="setTheme('emerald')"></button>
+      <button class="swatch-btn" style="background:#1e3a8a" title="Royal Navy Theme" onclick="setTheme('royal')"></button>
+      <button class="swatch-btn" style="background:#7f1d1d" title="Heritage Maroon Theme" onclick="setTheme('maroon')"></button>
+      <button class="icon-btn" id="modeToggleBtn" onclick="toggleDarkMode()">🌙 Dark</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ===================================================
+         INTERFACE 1: REGISTER STUDENT & EXPORT LIST
+         =================================================== -->
+    <section id="registerView" class="view-section active">
+      <div class="register-grid">
+
+        <!-- Left: Registration Form -->
+        <div class="card">
+          <div class="card-header">
+            <h2>📝 Student Registration Form</h2>
+            <span class="step-pill" id="formModePill">Interface 1 • Google Sheet Sync</span>
+          </div>
+
+          <form id="studentForm" onsubmit="saveStudent(event)">
+            <input type="hidden" id="editIndex" value="-1" />
+            <input type="hidden" id="existingPhotoUrl" value="" />
+            <input type="hidden" id="existingIdProofUrl" value="" />
+
+            <div class="form-grid">
+              <!-- Student Big Photograph -->
+              <div class="form-group">
+                <label>Student Photograph (Big) *</label>
+                <div class="upload-box">
+                  <img id="photoPreviewThumb" class="upload-thumb" alt="Student Photo" />
+                  <div class="upload-info">
+                    <strong id="photoUploadLabel">Upload Student Photo</strong>
+                    <span>Click or tap to choose photo</span>
+                  </div>
+                  <input type="file" id="studentPhotoInput" accept="image/*" onchange="handleImageUpload(event, 'photo')" />
+                </div>
+              </div>
+
+              <!-- ID Attached Photo -->
+              <div class="form-group">
+                <label>ID Attached (Aadhaar / School ID) *</label>
+                <div class="upload-box">
+                  <img id="idPreviewThumb" class="upload-thumb" alt="ID Proof" />
+                  <div class="upload-info">
+                    <strong id="idUploadLabel">Upload ID Proof Photo</strong>
+                    <span>Click or tap to choose ID photo</span>
+                  </div>
+                  <input type="file" id="idPhotoInput" accept="image/*" onchange="handleImageUpload(event, 'id')" />
+                </div>
+              </div>
+
+              <div class="form-group full">
+                <label for="studentName">Student Full Name *</label>
+                <input type="text" id="studentName" placeholder="e.g. Aarav Kumar Singh" required />
+              </div>
+
+              <div class="form-group">
+                <label for="classSecRoll">Class / Sec / Roll *</label>
+                <input type="text" id="classSecRoll" placeholder="e.g. Class IX / Sec A / Roll 12" required />
+              </div>
+
+              <div class="form-group">
+                <label for="passId">Pass / ID Number *</label>
+                <input type="text" id="passId" placeholder="e.g. DPS-NP-2026-001" required />
+              </div>
+
+              <div class="form-group">
+                <label for="motherName">Mother's Name *</label>
+                <input type="text" id="motherName" placeholder="e.g. Sunita Devi" required />
+              </div>
+
+              <div class="form-group">
+                <label for="fatherName">Father's Name *</label>
+                <input type="text" id="fatherName" placeholder="e.g. Rajesh Kumar Singh" required />
+              </div>
+
+              <div class="form-group">
+                <label for="gender">Gender *</label>
+                <select id="gender" required>
+                  <option value="Male">Male (Boy)</option>
+                  <option value="Female">Female (Girl)</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="bloodGroup">Blood Group *</label>
+                <select id="bloodGroup" required>
+                  <option value="">Select Blood Group</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="O+" selected>O+</option>
+                  <option value="O-">O-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                </select>
+              </div>
+
+              <div class="form-group full">
+                <label for="emergencyContact">Emergency Contact Number *</label>
+                <input type="tel" id="emergencyContact" placeholder="e.g. +91 98765 43210" required />
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary" id="saveBtn">
+                ☁️ Save to Google Sheet & Generate A4 Pass
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                Clear
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right: Registered Students Directory & Download List -->
+        <div class="card">
+          <div class="card-header">
+            <h2>📋 Registered Students (<span id="listCount">0</span>)</h2>
+            <button class="btn btn-accent" style="padding:7px 13px; font-size:0.78rem;" onclick="switchInterface('print')">
+              Go to A4 Print Pass →
+            </button>
+          </div>
+
+          <!-- DOWNLOAD STUDENT LIST (EXCEL & PDF WITH FILTERS) -->
+          <div class="export-panel">
+            <div class="export-panel-title">
+              <span>📥 Download Student List</span>
+              <span id="exportMatchCount" style="font-size:0.72rem; opacity:0.85;">Filtered: 0 Students</span>
+            </div>
+            <div class="export-controls">
+              <select id="exportClassFilter" onchange="updateExportCount()" title="Filter by Class">
+                <option value="ALL">All Classes</option>
+              </select>
+              <select id="exportGenderFilter" onchange="updateExportCount()" title="Filter by Gender">
+                <option value="ALL">All Students (Gender)</option>
+                <option value="Male">Male / Boys</option>
+                <option value="Female">Female / Girls</option>
+              </select>
+            </div>
+            <div class="export-btns">
+              <button type="button" class="btn btn-excel" onclick="downloadStudentExcel()">
+                📊 Download Excel
+              </button>
+              <button type="button" class="btn btn-pdf" onclick="downloadStudentPDF()">
+                📄 Download PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 12px;">
+            <input type="text" id="searchStudent" placeholder="Search by Name, Pass ID, or Class..." oninput="renderStudentList()" />
+          </div>
+
+          <div id="studentListContainer" class="student-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================
+         INTERFACE 2: PRINT PASS (FULL A4 SIZE + BULK PRINT)
+         =================================================== -->
+    <section id="printView" class="view-section">
+      <div class="print-toolbar">
+        <div class="print-filters-grid">
+          <div class="form-group">
+            <label for="passSelector">Select Single Student:</label>
+            <select id="passSelector" onchange="handleSingleStudentChange()"></select>
+          </div>
+
+          <div class="form-group">
+            <label for="printClassFilter">Filter / Bulk Print Class-Wise:</label>
+            <select id="printClassFilter" onchange="handleClassFilterChange()">
+              <option value="ALL">All Classes</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="printIdSearch">Search by ID Number (e.g. 001):</label>
+            <input type="text" id="printIdSearch" placeholder="Type Pass ID to filter..." oninput="handleIdSearchInput()" />
+          </div>
+        </div>
+
+        <div class="print-actions-bar">
+          <button class="btn btn-secondary" onclick="switchInterface('register')">
+            ← Register Student
+          </button>
+
+          <div class="print-btn-group">
+            <button class="btn btn-secondary" id="markPrintedBtn" onclick="markCurrentAsPrinted()">
+              ✅ Mark "Printed"
+            </button>
+            <button class="btn btn-primary" onclick="printCurrentPreview()">
+              🖨️ Print Selected / Filtered (<span id="filteredPrintCount">0</span>)
+            </button>
+            <button class="btn btn-accent" onclick="printClassBulk()">
+              🖨️ Bulk Print Class-Wise
+            </button>
+            <button class="btn btn-excel" onclick="printAllPasses()">
+              🖨️ PRINT ALL PASS (<span id="printAllCount">0</span>)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-info-bar">
+        <span id="previewSummaryText">Showing A4 Pass Preview (05–06 DEC 2026)</span>
+        <span id="zoomBadgeText">A4 Auto-Fit: 100%</span>
+      </div>
+
+      <!-- Responsive Auto-Fit A4 Pass Render Area -->
+      <div id="printStage" class="print-stage"></div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ==========================================
+    // GOOGLE APPS SCRIPT WEB APP URL
+    // ==========================================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwkmXb85P-xgoyJhrshpOoy5BHfpqCSDWg4dvRIWrkPkFNDobFN9aJDIpI6kWUxVBSwoA/exec";
+
+    // Official DPS Saharsa Logo URL + Offline SVG Fallback
+    const SCHOOL_LOGO_URL = "https://dpssaharsa.com/assets/dps-saharsa-logo.png";
+
+    window.FALLBACK_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="56" fill="#064e3b" stroke="#f59e0b" stroke-width="5"/>
+        <text x="60" y="55" font-family="Georgia,serif" font-size="24" font-weight="bold" fill="#ffffff" text-anchor="middle">DPS</text>
+        <text x="60" y="76" font-family="Arial,sans-serif" font-size="11" font-weight="bold" fill="#fde68a" text-anchor="middle">SAHARSA</text>
+      </svg>
+    `);
+
+    const DEFAULT_STUDENT_PHOTO = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 230">
+        <rect width="200" height="230" fill="#e2e8f0"/>
+        <circle cx="100" cy="82" r="38" fill="#94a3b8"/>
+        <path d="M35 215 C35 160, 165 160, 165 215" fill="#94a3b8"/>
+        <text x="100" y="220" font-family="sans-serif" font-size="11" font-weight="bold" fill="#475569" text-anchor="middle">STUDENT PHOTO</text>
+      </svg>
+    `);
+
+    const DEFAULT_ID_PHOTO = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 150">
+        <rect width="260" height="150" fill="#f1f5f9"/>
+        <rect x="16" y="16" width="228" height="118" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,4"/>
+        <rect x="30" y="36" width="46" height="54" rx="5" fill="#cbd5e1"/>
+        <rect x="90" y="42" width="130" height="12" rx="4" fill="#94a3b8"/>
+        <rect x="90" y="64" width="96" height="10" rx="4" fill="#cbd5e1"/>
+        <text x="130" y="120" font-family="sans-serif" font-size="11" font-weight="bold" fill="#64748b" text-anchor="middle">ID PROOF ATTACHED</text>
+      </svg>
+    `);
+
+    const STORAGE_KEY = "dps_saharsa_nepal_pass_2026_a4_v6";
+    let students = [];
+    let currentPhotoBase64 = "";
+    let currentIdBase64 = "";
+    let activePrintIndex = 0;
+    let currentRenderedList = [];
+
+    // ==========================================
+    // RESPONSIVE AUTO-FIT SCALING FOR A4 PASS
+    // ==========================================
+    function updateA4Scale() {
+      const stage = document.getElementById("printStage");
+      const containerWidth = stage ? stage.clientWidth : (window.innerWidth - 32);
+      const a4WidthPx = 794;
+      let scale = 1;
+      if (containerWidth < a4WidthPx) {
+        scale = Math.max(0.32, (containerWidth - 8) / a4WidthPx);
+      }
+      document.documentElement.style.setProperty("--a4-scale", scale.toFixed(4));
+      const zoomBadge = document.getElementById("zoomBadgeText");
+      if (zoomBadge) {
+        zoomBadge.textContent = `A4 Auto-Fit: ${Math.round(scale * 100)}%`;
+      }
+    }
+
+    window.addEventListener("resize", updateA4Scale);
+
+    // ==========================================
+    // SCANNABLE 9-FIELD QR CODE PAYLOADS
+    // ==========================================
+    function buildFullQrPayload(s) {
+      const shortUrl = (url) => {
+        if (!url || url.startsWith("data:")) return "Attached";
+        const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        return m ? `drive.google.com/uc?id=${m[1]}` : String(url).trim();
+      };
+      return [
+        `Pass_ID: ${s.passId || ""}`,
+        `Student_Name: ${s.studentName || ""}`,
+        `Class_Sec_Roll: ${s.classSecRoll || ""}`,
+        `Mother's Name: ${s.motherName || ""}`,
+        `Father_Name: ${s.fatherName || ""}`,
+        `Blood_Group: ${s.bloodGroup || ""}`,
+        `Emergency_Contact: ${s.emergencyContact || ""}`,
+        `Student_Photo_URL: ${shortUrl(s.studentPhotoUrl)}`,
+        `ID_Proof_URL: ${shortUrl(s.idProofUrl)}`
+      ].join("\n");
+    }
+
+    function buildCompactQrPayload(s) {
+      const hasPhoto = s.studentPhotoUrl && !s.studentPhotoUrl.startsWith("data:") ? s.studentPhotoUrl : (s.studentPhotoUrl ? "Yes" : "No");
+      const hasId = s.idProofUrl && !s.idProofUrl.startsWith("data:") ? s.idProofUrl : (s.idProofUrl ? "Yes" : "No");
+      return [
+        `Pass_ID:${s.passId || ""}`,
+        `Student_Name:${s.studentName || ""}`,
+        `Class_Sec_Roll:${s.classSecRoll || ""}`,
+        `Mother's Name:${s.motherName || ""}`,
+        `Father_Name:${s.fatherName || ""}`,
+        `Blood_Group:${s.bloodGroup || ""}`,
+        `Emergency_Contact:${s.emergencyContact || ""}`,
+        `Student_Photo_URL:${hasPhoto}`,
+        `ID_Proof_URL:${hasId}`
+      ].join(";");
+    }
+
+    // Extract normalized Class token
+    function extractClassGroup(classSecRoll) {
+      const raw = String(classSecRoll || "").trim();
+      if (!raw) return "Unassigned";
+      const parts = raw.split(/[\/,\-|]/);
+      return parts[0].trim() || raw;
+    }
+
+    // Infer Gender if not explicitly saved
+    function inferGender(s) {
+      if (s.gender && (s.gender === "Male" || s.gender === "Female" || s.gender === "Other")) {
+        return s.gender;
+      }
+      const name = String(s.studentName || "").toLowerCase();
+      if (name.startsWith("km ") || name.startsWith("kumari ") || name.startsWith("miss ") || name.includes(" devi") || name.includes(" kumari")) {
+        return "Female";
+      }
+      return "Male";
+    }
+
+    // Initialize Application
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("photoPreviewThumb").src = DEFAULT_STUDENT_PHOTO;
+      document.getElementById("idPreviewThumb").src = DEFAULT_ID_PHOTO;
+      updateA4Scale();
+      loadLocalCache();
+      refreshAllDropdowns();
+      renderStudentList();
+      syncFromGoogleSheet();
+    });
+
+    function setSyncStatus(state, text) {
+      const badge = document.getElementById("syncStatusBadge");
+      const label = document.getElementById("syncStatusText");
+      badge.className = "sync-badge " + (state === "ok" ? "" : state);
+      label.textContent = text;
+    }
+
+    function loadLocalCache() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          students = JSON.parse(saved);
+        }
+      } catch (e) {
+        students = [];
+      }
+      suggestNextPassId();
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    // ==========================================
+    // GOOGLE SHEETS SYNC (GET)
+    // ==========================================
+    async function syncFromGoogleSheet() {
+      setSyncStatus("syncing", "Syncing Sheet...");
+      try {
+        const response = await fetch(`${APPS_SCRIPT_URL}?action=getAll&t=${Date.now()}`);
+        const result = await response.json();
+
+        if (result && result.status === "success" && Array.isArray(result.students)) {
+          const localMap = {};
+          students.forEach(st => {
+            localMap[st.passId] = st;
+          });
+
+          students = result.students.map(s => {
+            const prev = localMap[s.passId] || {};
+            const mapped = {
+              timestamp: s.timestamp || "",
+              passId: s.passId || "",
+              studentName: s.studentName || "",
+              classSecRoll: s.classSecRoll || "",
+              motherName: s.motherName || "",
+              fatherName: s.fatherName || "",
+              gender: s.gender || prev.gender || inferGender(s),
+              bloodGroup: s.bloodGroup || "O+",
+              emergencyContact: String(s.emergencyContact || "").replace(/^'/, ""),
+              studentPhotoUrl: s.studentPhotoUrl || "",
+              idProofUrl: s.idProofUrl || "",
+              status: s.status || "Verified"
+            };
+            mapped.qrData = buildFullQrPayload(mapped);
+            return mapped;
+          });
+
+          saveLocalCache();
+          refreshAllDropdowns();
+          renderStudentList();
+          if (document.getElementById("printView").classList.contains("active")) {
+            renderSingleStudentPass(activePrintIndex);
+          }
+          suggestNextPassId();
+          setSyncStatus("ok", `Sheet Synced (${students.length})`);
+        } else {
+          setSyncStatus("error", "Sync Warning");
+        }
+      } catch (err) {
+        console.error("Sheet sync error:", err);
+        setSyncStatus("error", "Offline Cache");
+      }
+    }
+
+    function suggestNextPassId() {
+      const editIdx = parseInt(document.getElementById("editIndex").value, 10);
+      if (editIdx === -1 && !document.getElementById("passId").value.trim()) {
+        const nextNum = String(students.length + 1).padStart(3, "0");
+        document.getElementById("passId").value = `DPS-NP-2026-${nextNum}`;
+      }
+    }
+
+    // ==========================================
+    // INTERFACE SWITCHING
+    // ==========================================
+    function switchInterface(view) {
+      const regView = document.getElementById("registerView");
+      const prtView = document.getElementById("printView");
+      const tabReg = document.getElementById("tabRegister");
+      const tabPrt = document.getElementById("tabPrint");
+
+      if (view === "register") {
+        regView.classList.add("active");
+        prtView.classList.remove("active");
+        tabReg.classList.add("active");
+        tabPrt.classList.remove("active");
+      } else {
+        regView.classList.remove("active");
+        prtView.classList.add("active");
+        tabReg.classList.remove("active");
+        tabPrt.classList.add("active");
+        refreshAllDropdowns();
+        setTimeout(() => {
+          updateA4Scale();
+          renderSingleStudentPass(activePrintIndex);
+        }, 20);
+      }
+    }
+
+    // ==========================================
+    // POPULATE CLASS & STUDENT DROPDOWNS
+    // ==========================================
+    function refreshAllDropdowns() {
+      const classes = Array.from(new Set(students.map(s => extractClassGroup(s.classSecRoll)))).sort();
+
+      const expClass = document.getElementById("exportClassFilter");
+      const prevExpClass = expClass.value;
+      expClass.innerHTML = `<option value="ALL">All Classes</option>` +
+        classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (classes.includes(prevExpClass)) expClass.value = prevExpClass;
+      updateExportCount();
+
+      const prtClass = document.getElementById("printClassFilter");
+      const prevPrtClass = prtClass.value;
+      prtClass.innerHTML = `<option value="ALL">All Classes (${students.length})</option>` +
+        classes.map(c => {
+          const cnt = students.filter(s => extractClassGroup(s.classSecRoll) === c).length;
+          return `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${cnt})</option>`;
+        }).join("");
+      if (classes.includes(prevPrtClass)) prtClass.value = prevPrtClass;
+
+      const selector = document.getElementById("passSelector");
+      if (students.length === 0) {
+        selector.innerHTML = `<option value="-1">No registered students available</option>`;
+      } else {
+        selector.innerHTML = students.map((s, idx) =>
+          `<option value="${idx}" ${idx === activePrintIndex ? "selected" : ""}>${escapeHtml(s.passId)} — ${escapeHtml(s.studentName)} (${escapeHtml(s.classSecRoll)})</option>`
+        ).join("");
+      }
+
+      document.getElementById("studentCountBadge").textContent = students.length;
+      document.getElementById("listCount").textContent = students.length;
+      document.getElementById("printAllCount").textContent = students.length;
+    }
+
+    // ==========================================
+    // IMAGE UPLOAD & COMPRESSION HANDLER
+    // ==========================================
+    function handleImageUpload(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const maxDim = type === "photo" ? 700 : 850;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.86);
+
+          if (type === "photo") {
+            currentPhotoBase64 = compressedDataUrl;
+            document.getElementById("photoPreviewThumb").src = compressedDataUrl;
+            document.getElementById("photoUploadLabel").textContent = file.name;
+          } else {
+            currentIdBase64 = compressedDataUrl;
+            document.getElementById("idPreviewThumb").src = compressedDataUrl;
+            document.getElementById("idUploadLabel").textContent = file.name;
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==========================================
+    // REGISTER / UPDATE STUDENT -> GOOGLE SHEET
+    // ==========================================
+    async function saveStudent(e) {
+      e.preventDefault();
+
+      const saveBtn = document.getElementById("saveBtn");
+
+      const passId = document.getElementById("passId").value.trim();
+      const studentName = document.getElementById("studentName").value.trim();
+      const classSecRoll = document.getElementById("classSecRoll").value.trim();
+      const motherName = document.getElementById("motherName").value.trim();
+      const fatherName = document.getElementById("fatherName").value.trim();
+      const gender = document.getElementById("gender").value;
+      const bloodGroup = document.getElementById("bloodGroup").value;
+      const emergencyContact = document.getElementById("emergencyContact").value.trim();
+      const existingPhotoUrl = document.getElementById("existingPhotoUrl").value;
+      const existingIdProofUrl = document.getElementById("existingIdProofUrl").value;
+
+      const qrData = buildFullQrPayload({
+        passId,
+        studentName,
+        classSecRoll,
+        motherName,
+        fatherName,
+        bloodGroup,
+        emergencyContact,
+        studentPhotoUrl: existingPhotoUrl || "DrivePhoto",
+        idProofUrl: existingIdProofUrl || "DriveIDProof"
+      });
+
+      const payload = {
+        action: "save",
+        passId,
+        studentName,
+        classSecRoll,
+        motherName,
+        fatherName,
+        gender,
+        bloodGroup,
+        emergencyContact,
+        studentPhotoBase64: currentPhotoBase64,
+        idProofBase64: currentIdBase64,
+        studentPhotoUrl: existingPhotoUrl,
+        idProofUrl: existingIdProofUrl,
+        qrData,
+        status: "Verified"
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = "⏳ Uploading Photos & Saving to Sheet...";
+      setSyncStatus("syncing", "Saving to Sheet...");
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
+
+        if (result && result.status === "success") {
+          const savedRecord = {
+            timestamp: result.data.timestamp || new Date().toLocaleString(),
+            passId: result.data.passId,
+            studentName: result.data.studentName,
+            classSecRoll: result.data.classSecRoll,
+            motherName: result.data.motherName,
+            fatherName: result.data.fatherName,
+            gender: gender,
+            bloodGroup: result.data.bloodGroup,
+            emergencyContact: String(result.data.emergencyContact || "").replace(/^'/, ""),
+            studentPhotoUrl: result.data.studentPhotoUrl || currentPhotoBase64 || existingPhotoUrl,
+            idProofUrl: result.data.idProofUrl || currentIdBase64 || existingIdProofUrl,
+            status: result.data.status || "Verified"
+          };
+          savedRecord.qrData = buildFullQrPayload(savedRecord);
+
+          const existingIdx = students.findIndex(s => s.passId.toLowerCase() === savedRecord.passId.toLowerCase());
+          if (existingIdx >= 0) {
+            students[existingIdx] = savedRecord;
+            activePrintIndex = existingIdx;
+          } else {
+            students.push(savedRecord);
+            activePrintIndex = students.length - 1;
+          }
+
+          saveLocalCache();
+          refreshAllDropdowns();
+          renderStudentList();
+          resetForm();
+          setSyncStatus("ok", `Sheet Synced (${students.length})`);
+          showToast(`✅ ${savedRecord.studentName} saved & A4 Pass generated!`);
+          switchInterface("print");
+        } else {
+          throw new Error(result.message || "Failed to save record");
+        }
+      } catch (err) {
+        console.error("Save error:", err);
+        setSyncStatus("error", "Save Failed");
+        showToast("❌ Error saving to Google Sheet: " + err.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = "☁️ Save to Google Sheet & Generate A4 Pass";
+      }
+    }
+
+    function editStudent(index) {
+      const s = students[index];
+      if (!s) return;
+
+      document.getElementById("editIndex").value = index;
+      document.getElementById("studentName").value = s.studentName;
+      document.getElementById("classSecRoll").value = s.classSecRoll;
+      document.getElementById("passId").value = s.passId;
+      document.getElementById("motherName").value = s.motherName || "";
+      document.getElementById("fatherName").value = s.fatherName;
+      document.getElementById("gender").value = s.gender || inferGender(s);
+      document.getElementById("bloodGroup").value = s.bloodGroup;
+      document.getElementById("emergencyContact").value = s.emergencyContact;
+
+      document.getElementById("existingPhotoUrl").value = s.studentPhotoUrl || "";
+      document.getElementById("existingIdProofUrl").value = s.idProofUrl || "";
+      currentPhotoBase64 = "";
+      currentIdBase64 = "";
+
+      document.getElementById("photoPreviewThumb").src = s.studentPhotoUrl || DEFAULT_STUDENT_PHOTO;
+      document.getElementById("idPreviewThumb").src = s.idProofUrl || DEFAULT_ID_PHOTO;
+      document.getElementById("photoUploadLabel").textContent = s.studentPhotoUrl ? "Change Student Photo" : "Upload Student Photo";
+      document.getElementById("idUploadLabel").textContent = s.idProofUrl ? "Change ID Proof Photo" : "Upload ID Proof Photo";
+
+      document.getElementById("formModePill").textContent = "Editing: " + s.passId;
+      document.getElementById("saveBtn").innerHTML = "💾 Update in Google Sheet";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deleteStudent(index) {
+      const s = students[index];
+      if (!s) return;
+      if (!confirm(`Delete ${s.studentName} (${s.passId}) from Google Sheet?`)) return;
+
+      setSyncStatus("syncing", "Deleting...");
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete", passId: s.passId })
+        });
+        const result = await res.json();
+        if (result && result.status === "success") {
+          students.splice(index, 1);
+          saveLocalCache();
+          refreshAllDropdowns();
+          renderStudentList();
+          if (activePrintIndex >= students.length) {
+            activePrintIndex = Math.max(0, students.length - 1);
+          }
+          setSyncStatus("ok", `Sheet Synced (${students.length})`);
+          showToast("🗑️ Student deleted from Google Sheet.");
+        } else {
+          throw new Error(result.message || "Delete failed");
+        }
+      } catch (err) {
+        setSyncStatus("error", "Delete Error");
+        showToast("❌ Could not delete: " + err.message);
+      }
+    }
+
+    function resetForm() {
+      document.getElementById("studentForm").reset();
+      document.getElementById("editIndex").value = "-1";
+      document.getElementById("existingPhotoUrl").value = "";
+      document.getElementById("existingIdProofUrl").value = "";
+      currentPhotoBase64 = "";
+      currentIdBase64 = "";
+      document.getElementById("passId").value = "";
+      document.getElementById("photoPreviewThumb").src = DEFAULT_STUDENT_PHOTO;
+      document.getElementById("idPreviewThumb").src = DEFAULT_ID_PHOTO;
+      document.getElementById("photoUploadLabel").textContent = "Upload Student Photo";
+      document.getElementById("idUploadLabel").textContent = "Upload ID Proof Photo";
+      document.getElementById("formModePill").textContent = "Interface 1 • Google Sheet Sync";
+      document.getElementById("saveBtn").innerHTML = "☁️ Save to Google Sheet & Generate A4 Pass";
+      suggestNextPassId();
+    }
+
+    // ==========================================
+    // RENDER DIRECTORY LIST
+    // ==========================================
+    function renderStudentList() {
+      const container = document.getElementById("studentListContainer");
+      const query = (document.getElementById("searchStudent").value || "").toLowerCase();
+
+      const filtered = students
+        .map((s, idx) => ({ ...s, originalIndex: idx }))
+        .filter(s =>
+          s.studentName.toLowerCase().includes(query) ||
+          s.passId.toLowerCase().includes(query) ||
+          s.classSecRoll.toLowerCase().includes(query)
+        );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:32px 16px; color:var(--text-muted); font-size:0.86rem;">
+            No students found. Fill the registration form on the left to add students to Google Sheet.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => `
+        <div class="student-item">
+          <div class="student-item-left">
+            <img class="student-avatar" src="${s.studentPhotoUrl || DEFAULT_STUDENT_PHOTO}" alt="${escapeHtml(s.studentName)}" onerror="this.src=DEFAULT_STUDENT_PHOTO" />
+            <div class="student-meta">
+              <h4>${escapeHtml(s.studentName)}</h4>
+              <p>${escapeHtml(s.classSecRoll)} • <strong style="color:var(--brand-accent)">${escapeHtml(s.passId)}</strong> • ${escapeHtml(s.gender || inferGender(s))}</p>
+              <p style="font-size:0.71rem;">Mother: ${escapeHtml(s.motherName || "-")} • Father: ${escapeHtml(s.fatherName)} • Blood: ${escapeHtml(s.bloodGroup)}</p>
+            </div>
+          </div>
+          <div class="student-actions">
+            <button class="mini-btn print-one" onclick="openPrintFor(${s.originalIndex})">A4 Pass</button>
+            <button class="mini-btn" onclick="editStudent(${s.originalIndex})">Edit</button>
+            <button class="mini-btn danger" onclick="deleteStudent(${s.originalIndex})">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openPrintFor(index) {
+      activePrintIndex = index;
+      switchInterface("print");
+    }
+
+    // ==========================================
+    // DOWNLOAD STUDENT LIST (EXCEL & PDF)
+    // ==========================================
+    function getFilteredStudentsForExport() {
+      const classFilter = document.getElementById("exportClassFilter").value;
+      const genderFilter = document.getElementById("exportGenderFilter").value;
+
+      return students.filter(s => {
+        const clsMatch = classFilter === "ALL" || extractClassGroup(s.classSecRoll) === classFilter;
+        const g = s.gender || inferGender(s);
+        const genMatch = genderFilter === "ALL" || g === genderFilter;
+        return clsMatch && genMatch;
+      });
+    }
+
+    function updateExportCount() {
+      const list = getFilteredStudentsForExport();
+      document.getElementById("exportMatchCount").textContent = `Filtered: ${list.length} Students`;
+    }
+
+    function downloadStudentExcel() {
+      const list = getFilteredStudentsForExport();
+      if (list.length === 0) {
+        showToast("No students match the selected filter.");
+        return;
+      }
+
+      const rows = list.map((s, idx) => ({
+        "S.No": idx + 1,
+        "Pass_ID": s.passId,
+        "Student_Name": s.studentName,
+        "Class_Sec_Roll": s.classSecRoll,
+        "Gender": s.gender || inferGender(s),
+        "Mother's Name": s.motherName || "",
+        "Father_Name": s.fatherName,
+        "Blood_Group": s.bloodGroup,
+        "Emergency_Contact": s.emergencyContact,
+        "Status": s.status || "Verified",
+        "Student_Photo_URL": s.studentPhotoUrl || "",
+        "ID_Proof_URL": s.idProofUrl || ""
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(rows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Nepal_Tour_Students");
+
+      const classTag = document.getElementById("exportClassFilter").value.replace(/\s+/g, "_");
+      const genderTag = document.getElementById("exportGenderFilter").value;
+      XLSX.writeFile(workbook, `DPS_Saharsa_Nepal_Pass_${classTag}_${genderTag}.xlsx`);
+      showToast(`📊 Excel downloaded (${list.length} students)!`);
+    }
+
+    function downloadStudentPDF() {
+      const list = getFilteredStudentsForExport();
+      if (list.length === 0) {
+        showToast("No students match the selected filter.");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+
+      const classFilter = document.getElementById("exportClassFilter").value;
+      const genderFilter = document.getElementById("exportGenderFilter").value;
+
+      doc.setFontSize(15);
+      doc.setTextColor(6, 78, 59);
+      doc.text("SR. SEC. DELHI PUBLIC SCHOOL, SAHARSA", 148.5, 14, { align: "center" });
+
+      doc.setFontSize(10);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`International Travel Pass — Nepal (05–06 DEC 2026) | Filter: Class=${classFilter}, Gender=${genderFilter} | Total: ${list.length}`, 148.5, 20, { align: "center" });
+
+      const bodyRows = list.map((s, idx) => [
+        idx + 1,
+        s.passId,
+        s.studentName,
+        s.classSecRoll,
+        s.gender || inferGender(s),
+        s.motherName || "-",
+        s.fatherName,
+        s.bloodGroup,
+        s.emergencyContact,
+        s.status || "Verified"
+      ]);
+
+      doc.autoTable({
+        startY: 25,
+        head: [["#", "Pass ID", "Student Name", "Class / Sec / Roll", "Gender", "Mother's Name", "Father's Name", "Blood", "Emergency Contact", "Status"]],
+        body: bodyRows,
+        styles: { fontSize: 8.5, cellPadding: 2.5 },
+        headStyles: { fillColor: [6, 78, 59], textColor: 255, fontStyle: "bold" },
+        alternateRowStyles: { fillColor: [248, 250, 252] }
+      });
+
+      const classTag = classFilter.replace(/\s+/g, "_");
+      doc.save(`DPS_Saharsa_Student_List_${classTag}_${genderFilter}.pdf`);
+      showToast(`📄 PDF list downloaded (${list.length} students)!`);
+    }
+
+    // ==========================================
+    // INTERFACE 2: A4 PASS FILTERING & BULK PRINT
+    // ==========================================
+    function renderPassListOnStage(list, summaryLabel) {
+      const stage = document.getElementById("printStage");
+      currentRenderedList = list;
+      document.getElementById("filteredPrintCount").textContent = list.length;
+      document.getElementById("previewSummaryText").textContent = summaryLabel;
+
+      if (list.length === 0) {
+        stage.innerHTML = `<div class="card" style="text-align:center; padding:40px; width:100%;">No matching student pass found.</div>`;
+        return;
+      }
+
+      updateA4Scale();
+      stage.innerHTML = list.map((s, idx) => buildA4PassHTML(s, idx)).join("");
+      list.forEach((s, idx) => generateQRForCard(s, idx));
+    }
+
+    function renderSingleStudentPass(index) {
+      if (students.length === 0) {
+        renderPassListOnStage([], "No registered students yet");
+        return;
+      }
+      const safeIdx = (index >= 0 && index < students.length) ? index : 0;
+      activePrintIndex = safeIdx;
+      document.getElementById("passSelector").value = safeIdx;
+      const s = students[safeIdx];
+      renderPassListOnStage([s], `Single Pass Preview: ${s.passId} — ${s.studentName} (05–06 DEC 2026)`);
+    }
+
+    function handleSingleStudentChange() {
+      document.getElementById("printIdSearch").value = "";
+      document.getElementById("printClassFilter").value = "ALL";
+      const idx = parseInt(document.getElementById("passSelector").value, 10);
+      renderSingleStudentPass(idx);
+    }
+
+    function handleClassFilterChange() {
+      document.getElementById("printIdSearch").value = "";
+      const cls = document.getElementById("printClassFilter").value;
+      if (cls === "ALL") {
+        renderSingleStudentPass(activePrintIndex);
+        return;
+      }
+      const matched = students.filter(s => extractClassGroup(s.classSecRoll) === cls);
+      renderPassListOnStage(matched, `Class-Wise Preview (${cls}): ${matched.length} Passes Ready`);
+    }
+
+    function handleIdSearchInput() {
+      const q = (document.getElementById("printIdSearch").value || "").trim().toLowerCase();
+      if (!q) {
+        renderSingleStudentPass(activePrintIndex);
+        return;
+      }
+      const matched = students.filter(s =>
+        s.passId.toLowerCase().includes(q) ||
+        s.studentName.toLowerCase().includes(q)
+      );
+      renderPassListOnStage(matched, `ID Search "${q}": ${matched.length} Pass(es) Matched`);
+    }
+
+    function triggerSafePrint() {
+      if (currentRenderedList.length === 0) {
+        showToast("No pass available to print.");
+        return;
+      }
+      const stage = document.getElementById("printStage");
+      const imgs = Array.from(stage.querySelectorAll("img"));
+      const waitPromises = imgs.map(img => {
+        if (img.complete) return Promise.resolve();
+        return new Promise(resolve => {
+          img.onload = resolve;
+          img.onerror = resolve;
+          setTimeout(resolve, 1200);
+        });
+      });
+
+      Promise.all(waitPromises).then(() => {
+        setTimeout(() => {
+          window.focus();
+          window.print();
+        }, 180);
+      });
+    }
+
+    function printCurrentPreview() {
+      if (currentRenderedList.length === 0 && students.length > 0) {
+        renderSingleStudentPass(activePrintIndex);
+      }
+      triggerSafePrint();
+    }
+
+    function printClassBulk() {
+      const cls = document.getElementById("printClassFilter").value;
+      if (cls === "ALL") {
+        if (students.length === 0) {
+          showToast("No students available.");
+          return;
+        }
+        renderPassListOnStage(students, `Bulk Print All Classes (${students.length} Passes)`);
+      } else {
+        const matched = students.filter(s => extractClassGroup(s.classSecRoll) === cls);
+        if (matched.length === 0) {
+          showToast(`No students found in ${cls}.`);
+          return;
+        }
+        renderPassListOnStage(matched, `Bulk Print ${cls} (${matched.length} Passes)`);
+      }
+      triggerSafePrint();
+    }
+
+    function printAllPasses() {
+      if (students.length === 0) {
+        showToast("No students registered to print.");
+        return;
+      }
+      renderPassListOnStage(students, `PRINT ALL PASS (${students.length} A4 Pages)`);
+      triggerSafePrint();
+    }
+
+    async function markCurrentAsPrinted() {
+      const s = currentRenderedList[0] || students[activePrintIndex];
+      if (!s) return;
+
+      const btn = document.getElementById("markPrintedBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Updating...";
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save",
+            passId: s.passId,
+            studentName: s.studentName,
+            classSecRoll: s.classSecRoll,
+            motherName: s.motherName,
+            fatherName: s.fatherName,
+            bloodGroup: s.bloodGroup,
+            emergencyContact: s.emergencyContact,
+            studentPhotoUrl: s.studentPhotoUrl,
+            idProofUrl: s.idProofUrl,
+            qrData: buildFullQrPayload(s),
+            status: "Printed"
+          })
+        });
+        const result = await res.json();
+        if (result && result.status === "success") {
+          const idx = students.findIndex(item => item.passId === s.passId);
+          if (idx >= 0) students[idx].status = "Printed";
+          saveLocalCache();
+          showToast(`✅ ${s.passId} marked as "Printed" in Google Sheet.`);
+        }
+      } catch (err) {
+        showToast("❌ Failed to update status.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ Mark "Printed"';
+      }
+    }
+
+    function buildA4PassHTML(s, uid) {
+      return `
+        <div class="a4-scale-wrapper">
+          <section class="a4-sheet">
+            <div class="a4-border-frame">
+              <div class="a4-inner-frame">
+                <!-- A4 Header -->
+                <div class="pass-header">
+                  <div class="school-header-row">
+                    <div class="school-logo-wrap">
+                      <img src="${SCHOOL_LOGO_URL}" alt="DPS Saharsa Logo" onerror="this.src=window.FALLBACK_LOGO" />
+                    </div>
+                    <div class="school-title-block">
+                      <div class="school-name">SR. SEC. DELHI PUBLIC SCHOOL, SAHARSA</div>
+                      <div class="school-address">Main Road, N.H. - 107, Patuaha, Saharsa (Bihar)</div>
+                    </div>
+                  </div>
+
+                  <div class="event-banner">
+                    <div class="event-title">INTERNATIONAL TRAVEL PASS • NEPAL</div>
+                    <div class="event-date">(05–06 DEC 2026)</div>
+                  </div>
+                </div>
+
+                <!-- A4 Body -->
+                <div class="pass-body">
+                  <!-- Big Student Photograph -->
+                  <div class="big-photo-section">
+                    <div class="big-photo-frame">
+                      <img src="${s.studentPhotoUrl || DEFAULT_STUDENT_PHOTO}" alt="${escapeHtml(s.studentName)}" onerror="this.src=DEFAULT_STUDENT_PHOTO" />
+                    </div>
+                    <span class="delegate-tag">Official Student Delegate</span>
+                  </div>
+
+                  <div class="student-display-name">${escapeHtml(s.studentName)}</div>
+
+                  <!-- Student Details Grid -->
+                  <div class="details-box">
+                    <div class="detail-row">
+                      <span class="detail-label">Class / Sec / Roll</span>
+                      <span class="detail-val">${escapeHtml(s.classSecRoll)}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">ID / Pass Number</span>
+                      <span class="detail-val"><span class="id-code">${escapeHtml(s.passId)}</span></span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Mother's Name</span>
+                      <span class="detail-val">${escapeHtml(s.motherName || "-")}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Father's Name</span>
+                      <span class="detail-val">${escapeHtml(s.fatherName)}</span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Blood Group</span>
+                      <span class="detail-val"><span class="blood-pill">${escapeHtml(s.bloodGroup)}</span></span>
+                    </div>
+                    <div class="detail-row">
+                      <span class="detail-label">Emergency Contact</span>
+                      <span class="detail-val"><span class="emergency-pill">${escapeHtml(s.emergencyContact)}</span></span>
+                    </div>
+                  </div>
+
+                  <!-- Bottom Verification: Scannable 9-Field QR + ID Attached Photo -->
+                  <div class="bottom-verify-grid">
+                    <div class="qr-card">
+                      <div class="qr-box" id="qr-target-${uid}"></div>
+                      <div class="verify-caption">Scan QR • All 9 Details</div>
+                    </div>
+
+                    <div class="id-attached-card">
+                      <div class="id-photo-box">
+                        <img src="${s.idProofUrl || DEFAULT_ID_PHOTO}" alt="ID Attached" onerror="this.src=DEFAULT_ID_PHOTO" />
+                      </div>
+                      <div class="verify-caption">ID ATTACHED (Official Photo Proof)</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- A4 Footer -->
+                <div class="pass-footer">
+                  <div>
+                    Valid Dates: <strong>05–06 DEC 2026</strong> • Indo-Nepal Educational Tour<br/>
+                    Note: Must be carried throughout the international excursion.
+                  </div>
+                  <div class="sign-line">
+                    <span>Principal / Escort In-Charge</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderQrInstance(target, text) {
+      target.innerHTML = "";
+      new QRCode(target, {
+        text: text,
+        width: 162,
+        height: 162,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.L
+      });
+    }
+
+    function generateQRForCard(s, uid) {
+      const target = document.getElementById(`qr-target-${uid}`);
+      if (!target) return;
+      const fullQrText = buildFullQrPayload(s);
+      try {
+        renderQrInstance(target, fullQrText);
+      } catch (err) {
+        // Fallback to compact 9-field payload so scanners always decode cleanly
+        const compactText = buildCompactQrPayload(s);
+        renderQrInstance(target, compactText);
+      }
+    }
+
+    // ==========================================
+    // THEME, DARK MODE & UTILITIES
+    // ==========================================
+    function setTheme(themeName) {
+      document.body.setAttribute("data-theme", themeName);
+    }
+
+    function toggleDarkMode() {
+      const current = document.body.getAttribute("data-mode");
+      const next = current === "dark" ? "light" : "dark";
+      document.body.setAttribute("data-mode", next);
+      document.getElementById("modeToggleBtn").textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
